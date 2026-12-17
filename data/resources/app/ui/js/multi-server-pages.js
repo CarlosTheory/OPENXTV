@@ -37,7 +37,21 @@
     return s.replace(/\/+$/, "");
   }
 
-  function serverKey(s) {
+  function normalizeM3uInputUrl(raw) {
+  var s = String(raw || "").trim();
+  if (!s) return s;
+  var freeTvMd = /^https?:\/\/(?:www\.)?(?:github\.com\/Free-TV\/IPTV\/blob|raw\.githubusercontent\.com\/Free-TV\/IPTV)\/[^/]+\/lists\/([a-z0-9_]+)\.md(?:[?#].*)?$/i.exec(s);
+  if (freeTvMd) {
+    return "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_" + freeTvMd[1].toLowerCase() + ".m3u8";
+  }
+  var ghBlob = /^https?:\/\/(?:www\.)?github\.com\/([^/]+)\/([^/]+)\/blob\/([^/]+)\/(.+)$/i.exec(s);
+  if (ghBlob) {
+    return "https://raw.githubusercontent.com/" + ghBlob[1] + "/" + ghBlob[2] + "/" + ghBlob[3] + "/" + ghBlob[4];
+  }
+  return s;
+}
+
+function serverKey(s) {
     if (!s) return "";
     var t = s.type || "xtream";
     if (t === "m3u") return "m3u|" + String(s.url || "").trim().toLowerCase();
@@ -489,7 +503,8 @@
             '<label class="stv-sp-field" style="margin-top:10px;"><span>Contraseña</span><input type="password" id="stv-sp-pass" placeholder="Tu contraseña" autocomplete="off" /></label>' +
           '</div>' +
           '<div id="stv-sp-pane-m3u" style="display:none;">' +
-            '<label class="stv-sp-field"><span>URL de lista M3U / M3U8</span><input type="url" id="stv-sp-m3u-url" placeholder="https://ejemplo.com/lista.m3u" autocomplete="off" spellcheck="false" /></label>' +
+            '<label class="stv-sp-field"><span>URL de lista M3U / M3U8 (lista completa, no la p?gina .md ni un enlace de un solo canal)</span><input type="url" id="stv-sp-m3u-url" placeholder="https://ejemplo.com/lista.m3u" autocomplete="off" spellcheck="false" /></label>' +
+          '<div class="stv-sp-modal-sub" style="line-height:1.5;margin-top:2px;">Free-TV: pega el enlace de su playlist, p. ej. <b>https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_venezuela.m3u8</b>. Si pegas la p?gina de GitHub (lists/venezuela.md) se convierte autom?ticamente.</div>' +
           '</div>' +
           '<div id="stv-sp-pane-json" style="display:none;">' +
             '<label class="stv-sp-field"><span>Link de API REST o archivo JSON</span><input type="url" id="stv-sp-json-url" placeholder="https://mi-api.com/v1/catalogo" autocomplete="off" spellcheck="false" /></label>' +
@@ -676,7 +691,9 @@
         }
 
         if (currentTab === "m3u") {
-          var m3uUrl = String(document.getElementById("stv-sp-m3u-url").value || "").trim();
+          var m3uUrl = normalizeM3uInputUrl(String(document.getElementById("stv-sp-m3u-url").value || "").trim());
+          var m3uInputEl = document.getElementById("stv-sp-m3u-url");
+          if (m3uInputEl && m3uUrl) m3uInputEl.value = m3uUrl;
           if (!/^https?:\/\//i.test(m3uUrl)) {
             msgEl.className = "stv-sp-msg is-err";
             msgEl.textContent = "Ingresa una URL M3U/M3U8 válida (http:// o https://).";

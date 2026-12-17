@@ -23,6 +23,23 @@ var SOURCES = [
   { id: "free-tv", label: "Free-TV", url: "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8" }
 ];
 var CACHE_MS = 30 * 60 * 1000;
+/* Convierte enlaces de GitHub (p?gina blob o raw del repo) en URLs
+   descargables. Para las listas .md de Free-TV/IPTV usa su playlist .m3u8
+   equivalente (p. ej. lists/venezuela.md -> playlists/playlist_venezuela.m3u8). */
+function normalizeListUrl(raw) {
+  var s = String(raw || "").trim();
+  if (!s) return s;
+  var freeTvMd = /^https?:\/\/(?:www\.)?(?:github\.com\/Free-TV\/IPTV\/blob|raw\.githubusercontent\.com\/Free-TV\/IPTV)\/[^/]+\/lists\/([a-z0-9_]+)\.md(?:[?#].*)?$/i.exec(s);
+  if (freeTvMd) {
+    return "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_" + freeTvMd[1].toLowerCase() + ".m3u8";
+  }
+  var ghBlob = /^https?:\/\/(?:www\.)?github\.com\/([^/]+)\/([^/]+)\/blob\/([^/]+)\/(.+)$/i.exec(s);
+  if (ghBlob) {
+    return "https://raw.githubusercontent.com/" + ghBlob[1] + "/" + ghBlob[2] + "/" + ghBlob[3] + "/" + ghBlob[4];
+  }
+  return s;
+}
+
 var DEFAULT_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
 
 var LATAM_ES_SET = {
@@ -67,8 +84,15 @@ function fetchText(targetUrl, redirects, done) {
       return finish(null, { __redirect: nextUrl });
     }
     if (res.statusCode < 200 || res.statusCode >= 300) {
-      res.resume();
-      return finish(new Error("IPTV HTTP " + res.statusCode));
+      var errBody = "";
+      res.setEncoding("utf8");
+      res.on("data", function (c) { if (errBody.length < 200) errBody += c; });
+      res.on("end", function () {
+        var extra = errBody.replace(/\s+/g, " ").trim().slice(0, 120);
+        finish(new Error("IPTV HTTP " + res.statusCode + (extra ? ": " + extra : "")));
+      });
+      res.on("error", function () { finish(new Error("IPTV HTTP " + res.statusCode)); });
+      return;
     }
     var chunks = [];
     res.on("data", function (c) { chunks.push(c); });
@@ -496,7 +520,7 @@ function play(params, done) {
 function custom(params, done) {
   var p = params || {};
   var useSaved = p.saved === true || p.saved === "true";
-  var listUrl = String(p.url || "").trim();
+  var listUrl = normalizeListUrl(String(p.url || "").trim());
   if (!useSaved && !/^https?:\/\//i.test(listUrl)) {
     return done(new Error("El enlace de la lista debe empezar con http:// o https://"));
   }

@@ -146,6 +146,7 @@ const IPTV_CAT_MAP = [
   { id: "fb_iptv_uy", name: "Uruguay · Nacionales", url: "https://iptv-org.github.io/iptv/countries/uy.m3u" },
   { id: "fb_iptv_ec", name: "Ecuador · Nacionales", url: "https://iptv-org.github.io/iptv/countries/ec.m3u" },
   { id: "fb_iptv_ve", name: "Venezuela · Nacionales", url: "https://iptv-org.github.io/iptv/countries/ve.m3u" },
+  { id: "fb_iptv_ve_freetv", name: "Venezuela · Free-TV", url: "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_venezuela.m3u8" },
   { id: "fb_iptv_bo", name: "Bolivia · Nacionales", url: "https://iptv-org.github.io/iptv/countries/bo.m3u" },
   { id: "fb_iptv_py", name: "Paraguay · Nacionales", url: "https://iptv-org.github.io/iptv/countries/py.m3u" },
   { id: "fb_iptv_cr", name: "Costa Rica · Nacionales", url: "https://iptv-org.github.io/iptv/countries/cr.m3u" },
