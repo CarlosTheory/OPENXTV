@@ -6,6 +6,7 @@ use axum::body::Body;
 use axum::extract::State;
 use axum::http::{Method, StatusCode};
 use axum::response::{IntoResponse, Response};
+use md5::{Digest, Md5};
 use rand::RngCore;
 use serde_json::{json, Map, Value};
 use std::sync::Arc;
@@ -20,6 +21,7 @@ pub struct Backend {
     pub relay: Arc<Relay>,
     pub providers: Providers,
     pub magis: Arc<Magis>,
+    pub img_client: reqwest::Client,
     pub started: Instant,
 }
 
@@ -85,6 +87,14 @@ impl Backend {
         let proxy = ProxyState::start().await?;
         let providers = Providers::new();
         let magis = Magis::new();
+        let img_client = reqwest::Client::builder()
+            .danger_accept_invalid_certs(true)
+            .redirect(reqwest::redirect::Policy::limited(4))
+            .connect_timeout(Duration::from_secs(10))
+            .timeout(Duration::from_secs(15))
+            .pool_max_idle_per_host(8)
+            .build()
+            .map_err(|e| format!("img client: {e}"))?;
         let token = random_hex(32);
         let relay = Relay::start(token.clone()).await;
         let (listener, port) = bind_api_listener().await?;
@@ -97,6 +107,7 @@ impl Backend {
             relay,
             providers,
             magis,
+            img_client,
             started: Instant::now(),
         });
         let router = axum::Router::new()
@@ -160,6 +171,139 @@ fn backups_from_json(v: Option<&Value>) -> Vec<String> {
     out
 }
 
+fn image_cache_dir() -> std::path::PathBuf {
+    if let Ok(dir) = std::env::var("XUPER_USERDATA_DIR") {
+        if !dir.trim().is_empty() {
+            return std::path::PathBuf::from(dir).join("img-cache");
+        }
+    }
+    std::env::temp_dir().join("xupertv-img-cache")
+}
+
+fn image_response(status: StatusCode, content_type: &str, bytes: Vec<u8>, cache: &str) -> Response {
+    Response::builder()
+        .status(status)
+        .header("Content-Type", content_type)
+        .header("Content-Length", bytes.len().to_string())
+        .header("Cache-Control", cache)
+        .header("Access-Control-Allow-Origin", "*")
+        .header("Cross-Origin-Resource-Policy", "cross-origin")
+        .body(Body::from(bytes))
+        .unwrap_or_else(|_| StatusCode::INTERNAL_SERVER_ERROR.into_response())
+}
+
+async fn handle_image(backend: Arc<Backend>, payload: &Value) -> Response {
+    let mut url = payload_str(payload, "u");
+    if !(url.starts_with("http://") || url.starts_with("https://")) {
+        return image_response(
+            StatusCode::BAD_REQUEST,
+            "text/plain; charset=utf-8",
+            b"bad image url".to_vec(),
+            "no-store",
+        );
+    }
+    match url::Url::parse(&url) {
+        Ok(mut parsed) if matches!(parsed.scheme(), "http" | "https") && parsed.host_str().is_some() => {
+            // El snapshot empaquetado apunta al host antiguo del CDN de imágenes del portal,
+            // que ya no resuelve por DNS; el mismo path existe en el host actual.
+            if parsed.host_str() == Some("dio3ka.lpsyujwj.xyz") {
+                if parsed.set_host(Some("rsoinrbinevu.sk2udp5ku.com")).is_ok() {
+                    url = parsed.to_string();
+                }
+            }
+        }
+        _ => {
+            return image_response(
+                StatusCode::BAD_REQUEST,
+                "text/plain; charset=utf-8",
+                b"bad image url".to_vec(),
+                "no-store",
+            );
+        }
+    }
+    let hash = {
+        let mut h = Md5::new();
+        h.update(url.as_bytes());
+        h.finalize().iter().map(|b| format!("{b:02x}")).collect::<String>()
+    };
+    let dir = image_cache_dir();
+    let bin_path = dir.join(format!("{hash}.bin"));
+    let ct_path = dir.join(format!("{hash}.ct"));
+    if let Ok(bytes) = tokio::fs::read(&bin_path).await {
+        if !bytes.is_empty() && bytes.len() <= 4 * 1024 * 1024 {
+            let ct = tokio::fs::read_to_string(&ct_path)
+                .await
+                .unwrap_or_else(|_| "image/jpeg".to_string());
+            let ct = ct.trim();
+            let ct = if ct.is_empty() { "image/jpeg" } else { ct };
+            return image_response(StatusCode::OK, ct, bytes, "public, max-age=604800, immutable");
+        }
+    }
+    let resp = match backend
+        .img_client
+        .get(&url)
+        .header(reqwest::header::USER_AGENT, "Mozilla/5.0")
+        .header(
+            reqwest::header::ACCEPT,
+            "image/webp,image/avif,image/*,*/*;q=0.8",
+        )
+        .send()
+        .await
+    {
+        Ok(r) => r,
+        Err(_) => {
+            return image_response(
+                StatusCode::BAD_GATEWAY,
+                "text/plain; charset=utf-8",
+                b"upstream error".to_vec(),
+                "no-store",
+            );
+        }
+    };
+    if !resp.status().is_success() {
+        return image_response(
+            StatusCode::NOT_FOUND,
+            "text/plain; charset=utf-8",
+            b"not found".to_vec(),
+            "no-store",
+        );
+    }
+    if let Some(len) = resp.content_length() {
+        if len > 8 * 1024 * 1024 {
+            return image_response(
+                StatusCode::BAD_GATEWAY,
+                "text/plain; charset=utf-8",
+                b"image too large".to_vec(),
+                "no-store",
+            );
+        }
+    }
+    let ct = resp
+        .headers()
+        .get(reqwest::header::CONTENT_TYPE)
+        .and_then(|v| v.to_str().ok())
+        .map(|s| s.split(';').next().unwrap_or("").trim().to_string())
+        .filter(|s| !s.is_empty())
+        .unwrap_or_else(|| "image/jpeg".to_string());
+    let bytes = match resp.bytes().await {
+        Ok(b) if b.len() <= 8 * 1024 * 1024 => b.to_vec(),
+        _ => {
+            return image_response(
+                StatusCode::BAD_GATEWAY,
+                "text/plain; charset=utf-8",
+                b"upstream error".to_vec(),
+                "no-store",
+            );
+        }
+    };
+    if bytes.len() > 200 && bytes.len() <= 2 * 1024 * 1024 {
+        let _ = tokio::fs::create_dir_all(&dir).await;
+        let _ = tokio::fs::write(&bin_path, &bytes).await;
+        let _ = tokio::fs::write(&ct_path, ct.as_bytes()).await;
+    }
+    image_response(StatusCode::OK, &ct, bytes, "public, max-age=604800, immutable")
+}
+
 async fn api_fallback(
     State(backend): State<Arc<Backend>>,
     req: axum::http::Request<Body>,
@@ -206,6 +350,9 @@ async fn api_fallback(
         let src = payload_str(&payload, "src");
         let copy = payload_str(&payload, "copy") == "1";
         return backend.relay.live_ts_response(&src, copy);
+    }
+    if method == "img" {
+        return handle_image(backend.clone(), &payload).await;
     }
 
     let response = match method {
