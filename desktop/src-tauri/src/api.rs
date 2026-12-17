@@ -192,8 +192,16 @@ fn image_response(status: StatusCode, content_type: &str, bytes: Vec<u8>, cache:
         .unwrap_or_else(|_| StatusCode::INTERNAL_SERVER_ERROR.into_response())
 }
 
+const IMAGE_MIRROR_HOST: &str = "rsoinrbinevu.sk2udp5ku.com";
+
+fn image_url_with_host(parsed: &url::Url, host: &str) -> Option<String> {
+    let mut cloned = parsed.clone();
+    cloned.set_host(Some(host)).ok()?;
+    Some(cloned.to_string())
+}
+
 async fn handle_image(backend: Arc<Backend>, payload: &Value) -> Response {
-    let mut url = payload_str(payload, "u");
+    let url = payload_str(payload, "u");
     if !(url.starts_with("http://") || url.starts_with("https://")) {
         return image_response(
             StatusCode::BAD_REQUEST,
@@ -202,16 +210,8 @@ async fn handle_image(backend: Arc<Backend>, payload: &Value) -> Response {
             "no-store",
         );
     }
-    match url::Url::parse(&url) {
-        Ok(mut parsed) if matches!(parsed.scheme(), "http" | "https") && parsed.host_str().is_some() => {
-            // El snapshot empaquetado apunta al host antiguo del CDN de imágenes del portal,
-            // que ya no resuelve por DNS; el mismo path existe en el host actual.
-            if parsed.host_str() == Some("dio3ka.lpsyujwj.xyz") {
-                if parsed.set_host(Some("rsoinrbinevu.sk2udp5ku.com")).is_ok() {
-                    url = parsed.to_string();
-                }
-            }
-        }
+    let parsed = match url::Url::parse(&url) {
+        Ok(p) if matches!(p.scheme(), "http" | "https") && p.host_str().is_some() => p,
         _ => {
             return image_response(
                 StatusCode::BAD_REQUEST,
@@ -219,6 +219,33 @@ async fn handle_image(backend: Arc<Backend>, payload: &Value) -> Response {
                 b"bad image url".to_vec(),
                 "no-store",
             );
+        }
+    };
+    let host = parsed.host_str().unwrap_or("").to_ascii_lowercase();
+    let mirrorable = parsed.path().starts_with("/public/images/") && host != IMAGE_MIRROR_HOST;
+    let mirror_url = if mirrorable {
+        image_url_with_host(&parsed, IMAGE_MIRROR_HOST)
+    } else {
+        None
+    };
+    // Hosts antiguos/alternativos del CDN del portal que no resuelven o fallan desde Rust;
+    // el mismo path de imagen existe en el host espejo actual.
+    let known_unreliable = matches!(
+        host.as_str(),
+        "dio3ka.lpsyujwj.xyz" | "hbyyqx.qtg20rybb.xyz" | "cftpbe.39114gi1.com"
+    );
+    let mut candidates: Vec<String> = Vec::new();
+    if known_unreliable {
+        if let Some(m) = mirror_url.clone() {
+            candidates.push(m);
+        }
+        candidates.push(url.clone());
+    } else {
+        candidates.push(url.clone());
+        if let Some(m) = mirror_url {
+            if m != url {
+                candidates.push(m);
+            }
         }
     }
     let hash = {
@@ -239,59 +266,66 @@ async fn handle_image(backend: Arc<Backend>, payload: &Value) -> Response {
             return image_response(StatusCode::OK, ct, bytes, "public, max-age=604800, immutable");
         }
     }
-    let resp = match backend
-        .img_client
-        .get(&url)
-        .header(reqwest::header::USER_AGENT, "Mozilla/5.0")
-        .header(
-            reqwest::header::ACCEPT,
-            "image/webp,image/avif,image/*,*/*;q=0.8",
-        )
-        .send()
-        .await
-    {
-        Ok(r) => r,
-        Err(_) => {
-            return image_response(
-                StatusCode::BAD_GATEWAY,
-                "text/plain; charset=utf-8",
-                b"upstream error".to_vec(),
-                "no-store",
-            );
+    let mut fetched: Option<(String, Vec<u8>)> = None;
+    let mut had_upstream_error = false;
+    for candidate in &candidates {
+        let resp = match backend
+            .img_client
+            .get(candidate)
+            .header(reqwest::header::USER_AGENT, "Mozilla/5.0")
+            .header(
+                reqwest::header::ACCEPT,
+                "image/webp,image/avif,image/*,*/*;q=0.8",
+            )
+            .send()
+            .await
+        {
+            Ok(r) => r,
+            Err(_) => {
+                had_upstream_error = true;
+                continue;
+            }
+        };
+        if !resp.status().is_success() {
+            continue;
         }
-    };
-    if !resp.status().is_success() {
-        return image_response(
-            StatusCode::NOT_FOUND,
-            "text/plain; charset=utf-8",
-            b"not found".to_vec(),
-            "no-store",
-        );
-    }
-    if let Some(len) = resp.content_length() {
-        if len > 8 * 1024 * 1024 {
-            return image_response(
-                StatusCode::BAD_GATEWAY,
-                "text/plain; charset=utf-8",
-                b"image too large".to_vec(),
-                "no-store",
-            );
+        if let Some(len) = resp.content_length() {
+            if len > 8 * 1024 * 1024 {
+                continue;
+            }
+        }
+        let ct = resp
+            .headers()
+            .get(reqwest::header::CONTENT_TYPE)
+            .and_then(|v| v.to_str().ok())
+            .map(|s| s.split(';').next().unwrap_or("").trim().to_string())
+            .filter(|s| !s.is_empty())
+            .unwrap_or_else(|| "image/jpeg".to_string());
+        match resp.bytes().await {
+            Ok(b) if b.len() <= 8 * 1024 * 1024 => {
+                fetched = Some((ct, b.to_vec()));
+                break;
+            }
+            _ => {
+                had_upstream_error = true;
+            }
         }
     }
-    let ct = resp
-        .headers()
-        .get(reqwest::header::CONTENT_TYPE)
-        .and_then(|v| v.to_str().ok())
-        .map(|s| s.split(';').next().unwrap_or("").trim().to_string())
-        .filter(|s| !s.is_empty())
-        .unwrap_or_else(|| "image/jpeg".to_string());
-    let bytes = match resp.bytes().await {
-        Ok(b) if b.len() <= 8 * 1024 * 1024 => b.to_vec(),
-        _ => {
+    let (ct, bytes) = match fetched {
+        Some(v) => v,
+        None => {
             return image_response(
-                StatusCode::BAD_GATEWAY,
+                if had_upstream_error {
+                    StatusCode::BAD_GATEWAY
+                } else {
+                    StatusCode::NOT_FOUND
+                },
                 "text/plain; charset=utf-8",
-                b"upstream error".to_vec(),
+                if had_upstream_error {
+                    b"upstream error".to_vec()
+                } else {
+                    b"not found".to_vec()
+                },
                 "no-store",
             );
         }
