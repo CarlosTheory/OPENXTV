@@ -6,7 +6,7 @@ var http = require("http"),
   tsIndexer = require("./ts-indexer"),
   dnsx = require("./dnsx"),
   upstream = require("./upstream"),
-  MAX_TOKENS = 6,
+  MAX_TOKENS = 32,
   tokens = {},
   order = [],
   subtitleTokens = {},
@@ -956,6 +956,9 @@ module.exports = {
     port = 0;
     try { currentServer.close(callback || function () {}); }
     catch (e) { if (callback) callback(); }
+  },
+  hasToken: function (id) {
+    return !!tokens[id];
   },
   stats: function () {
     return {

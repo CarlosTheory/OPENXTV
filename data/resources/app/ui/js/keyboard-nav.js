@@ -618,12 +618,6 @@
 
     var target = ev.target;
     if (isEditable(target)) {
-      if (ev.key === "Escape" || ev.keyCode === 27) {
-        ev.preventDefault();
-        ev.stopImmediatePropagation();
-        try { target.blur(); } catch (_) {}
-        return;
-      }
       // Tab en campos de texto: sale del input hacia el siguiente control
       if (ev.key === "Tab" || ev.keyCode === 9) {
         ev.preventDefault();
@@ -631,6 +625,35 @@
         handleTab(ev);
         return;
       }
+      // Buscador de canales del reproductor en vivo: app.js usa _onMove para
+      // bajar a los resultados / cerrar con izquierda-arriba, pero el input
+      // detiene la propagación. Lo puenteamos con la API de teclas de la app.
+      var isLiveChannelSearch = target.classList && target.classList.contains("pc-search-input");
+      if (isLiveChannelSearch && window.__xuper && typeof window.__xuper.key === "function") {
+        var kk = ev.key || "";
+        var kc = ev.keyCode || ev.which || 0;
+        if (kk === "ArrowDown" || kc === 40) {
+          ev.preventDefault();
+          ev.stopImmediatePropagation();
+          try { window.__xuper.key(40); } catch (_) {}
+          try { target.blur(); } catch (_) {}
+          return;
+        }
+        if (kk === "ArrowUp" || kc === 38 || kk === "ArrowLeft" || kc === 37) {
+          ev.preventDefault();
+          ev.stopImmediatePropagation();
+          try { window.__xuper.key(kk === "ArrowUp" || kc === 38 ? 38 : 37); } catch (_) {}
+          return;
+        }
+        if (kk === "Enter" || kc === 13) {
+          ev.preventDefault();
+          ev.stopImmediatePropagation();
+          try { window.__xuper.key(13); } catch (_) {}
+          return;
+        }
+      }
+      // Escape y el resto de teclas se dejan a los manejadores propios del
+      // input/pantalla (ej. el buscador de canales en vivo cierra con Escape).
       return;
     }
 
