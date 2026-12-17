@@ -10,7 +10,7 @@
     uhd: ((window.screen && window.screen.width) || 0) >= 3800
   };
   window.PalmSystem = {
-    identifier: "XuperTV-PC",
+    identifier: "OPENXTV-PC",
     deviceInfo: JSON.stringify(info),
     platformBack: function () {
       window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", keyCode: 27, which: 27, bubbles: true }));

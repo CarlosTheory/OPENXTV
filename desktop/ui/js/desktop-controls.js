@@ -86,7 +86,7 @@
       return;
     }
     if (!playerIsActive() || !playback()) {
-      setStatus("Primero inicia un canal, película o capítulo de Xuper TV.");
+      setStatus("Primero inicia un canal, película o capítulo de OPENXTV.");
       return;
     }
     overlay.classList.add("is-open");
@@ -96,7 +96,7 @@
   async function castTo(deviceId, deviceName) {
     var current = playback();
     if (!current) {
-      setStatus("No hay una reproducción activa de Xuper TV.");
+      setStatus("No hay una reproducción activa de OPENXTV.");
       return;
     }
     setBusy(true);
@@ -1611,7 +1611,7 @@
           window.__xuperStreamDuration = 0;
           window.__xuperDesktopPlayback = {
             url: streamUrl,
-            title: title || "XuperTV 3.1.96",
+            title: title || "OPENXTV",
             isLive: false,
             isHls: /\.m3u8/i.test(streamUrl) || !!res.isHls,
             duration: resolvedDuration || catalogDuration,

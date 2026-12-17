@@ -392,7 +392,7 @@ impl Providers {
         }
         let text = self.fetch_text(&target).await?;
         if !(text.contains("#EXTINF") || text.contains("#EXTM3U")) {
-            return Err("El enlace no devolvi? una lista M3U v?lida.".into());
+            return Err("El enlace no devolvió una lista M3U válida.".into());
         }
         let all: Vec<Channel> = parse_m3u(&text, "custom", "custom").into_iter().map(|c| strip_headers(&c)).collect();
         let total = all.len();

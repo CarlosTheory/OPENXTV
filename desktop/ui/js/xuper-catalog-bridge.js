@@ -25,7 +25,7 @@
       document.body.appendChild(desktopScript);
     };
     appScript.onerror = function () {
-      console.error("No se pudo cargar la interfaz principal de XuperTV.");
+      console.error("No se pudo cargar la interfaz principal de OPENXTV.");
     };
     document.body.appendChild(appScript);
   }

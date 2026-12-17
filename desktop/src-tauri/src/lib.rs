@@ -13,7 +13,7 @@ use tauri::{AppHandle, LogicalSize, Manager, State, WebviewWindow, WindowEvent};
 fn data_dir(app: &AppHandle) -> PathBuf {
     app.path()
         .app_data_dir()
-        .unwrap_or_else(|_| std::env::temp_dir().join("SuperTV-Rust"))
+        .unwrap_or_else(|_| std::env::temp_dir().join("OpenXTV-Rust"))
 }
 
 fn ensure_dir(path: &PathBuf) -> Result<(), String> {
@@ -293,7 +293,7 @@ pub fn run() {
                 "main",
                 tauri::WebviewUrl::App("index.html".into()),
             )
-            .title("Super TV para Windows")
+            .title("OPENXTV")
             .inner_size(width, height)
             .min_inner_size(960.0, 540.0)
             .resizable(true)
@@ -333,5 +333,5 @@ pub fn run() {
             }
         })
         .run(tauri::generate_context!())
-        .expect("error while running Super TV (Tauri)");
+        .expect("error while running OPENXTV (Tauri)");
 }

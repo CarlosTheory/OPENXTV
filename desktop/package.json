@@ -1,8 +1,8 @@
 {
-  "name": "xupertv-desktop",
+  "name": "openxtv-desktop",
   "version": "3.1.97",
   "private": true,
-  "description": "Super TV / XuperTV port to Rust + Tauri v2",
+  "description": "OPENXTV — GNU/Linux style desktop client (Rust + Tauri v2)",
   "scripts": {
     "tauri": "tauri",
     "dev": "tauri dev",

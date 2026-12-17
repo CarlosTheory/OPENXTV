@@ -2,5 +2,5 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 fn main() {
-    xupertv_desktop_lib::run()
+    openxtv_desktop_lib::run()
 }

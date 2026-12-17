@@ -1,7 +1,7 @@
 (function () {
   "use strict";
   /* ==========================================================================
-     GOOGLE PLAYER (VOD Controller construido de cero para Super TV PC)
+     GOOGLE PLAYER (VOD Controller construido de cero para OPENXTV)
      - Dueño único de la barra VOD, tiempo real, seek y auto-avance de capítulos.
      - Funciona con Google Shaka Player (HLS/DASH), MP4 directo y Relay FFmpeg.
      - No interfiere con TV en vivo (#player-infobar) ni con #player-playsetting-view.
@@ -1087,7 +1087,7 @@
       }
       var br = getAppBridge();
       var st = br && br.getState ? br.getState() : {};
-      var fullTitle = (st.title || "Super TV") + (st.episodeLabel ? " · " + st.episodeLabel : "");
+      var fullTitle = (st.title || "OPENXTV") + (st.episodeLabel ? " · " + st.episodeLabel : "");
       desk.openInExternalPlayer({ url: raw, title: fullTitle }).then(function (res) {
         if (res && res.ok) {
           window.__xuperUserPaused = true;
@@ -1121,7 +1121,7 @@
           var st = br && br.getState ? br.getState() : {};
           window.__xuperDesktopPlayback = {
             url: raw,
-            title: (st.title || "Super TV") + (st.episodeLabel ? " · " + st.episodeLabel : ""),
+            title: (st.title || "OPENXTV") + (st.episodeLabel ? " · " + st.episodeLabel : ""),
             isLive: false,
             isHls: /\.m3u8(?:$|[?#])/i.test(raw),
             updatedAt: Date.now()

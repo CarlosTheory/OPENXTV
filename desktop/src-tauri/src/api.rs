@@ -392,7 +392,7 @@ async fn api_fallback(
     let response = match method {
         "ping" => ok_json(json!({
             "returnValue": true,
-            "service": "xupertv-rust",
+            "service": "openxtv-rust",
             "version": "3.1.97",
             "node": null,
             "platform": format!("{}/{}", std::env::consts::OS, std::env::consts::ARCH),
@@ -549,7 +549,7 @@ async fn api_fallback(
                 }
             }
             if cats.is_empty() {
-                fail_json("Sin categor?as disponibles")
+                fail_json("Sin categorías disponibles")
             } else {
                 ok_json(json!({ "returnValue": true, "categories": cats, "fallback": false }))
             }

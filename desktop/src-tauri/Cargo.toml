@@ -1,12 +1,12 @@
 [package]
-name = "xupertv-desktop"
+name = "openxtv-desktop"
 version = "3.1.97"
-description = "Super TV / XuperTV desktop port (Rust + Tauri v2)"
+description = "OPENXTV — cliente de escritorio con estética GNU/Linux (Rust + Tauri v2)"
 edition = "2021"
 rust-version = "1.82"
 
 [lib]
-name = "xupertv_desktop_lib"
+name = "openxtv_desktop_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]

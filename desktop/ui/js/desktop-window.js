@@ -21,7 +21,7 @@
     panel.setAttribute("data-pc-window-ready", "1");
 
     var root = make("section", "pc-window-settings");
-    root.setAttribute("aria-label", "Tamaño de ventana de Xuper TV");
+    root.setAttribute("aria-label", "Tamaño de ventana de OPENXTV");
     root.appendChild(make("div", "pc-window-title", "Resolución de ventana (PC)"));
     root.appendChild(make("div", "pc-window-help", "Elegí el tamaño de la ventana. Esto no cambia la resolución de Windows ni la del monitor."));
 
@@ -100,7 +100,7 @@
       if (!api || !api.maximizeWindow) return;
       try {
         await api.maximizeWindow();
-        setStatus("Xuper TV ocupa ahora el área disponible del monitor.", false);
+        setStatus("OPENXTV ocupa ahora el área disponible del monitor.", false);
         await refreshInfo();
       } catch (error) {
         setStatus((error && error.message) || "No se pudo maximizar la ventana.", true);

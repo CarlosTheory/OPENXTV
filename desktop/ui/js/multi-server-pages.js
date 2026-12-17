@@ -435,7 +435,7 @@ function serverKey(s) {
       box.innerHTML =
         '<div class="stv-sp-modal-head">' +
           '<div>' +
-            '<div class="stv-sp-modal-title">📺 Ver Super TV en tu Smart TV</div>' +
+            '<div class="stv-sp-modal-title">📺 Ver OPENXTV en tu Smart TV</div>' +
             '<div class="stv-sp-modal-sub">Usa la app completa desde el navegador de tu televisor con las flechas y OK del control remoto.</div>' +
           '</div>' +
           '<button type="button" class="stv-sp-close" id="stv-sp-close">✕</button>' +
@@ -503,8 +503,8 @@ function serverKey(s) {
             '<label class="stv-sp-field" style="margin-top:10px;"><span>Contraseña</span><input type="password" id="stv-sp-pass" placeholder="Tu contraseña" autocomplete="off" /></label>' +
           '</div>' +
           '<div id="stv-sp-pane-m3u" style="display:none;">' +
-            '<label class="stv-sp-field"><span>URL de lista M3U / M3U8 (lista completa, no la p?gina .md ni un enlace de un solo canal)</span><input type="url" id="stv-sp-m3u-url" placeholder="https://ejemplo.com/lista.m3u" autocomplete="off" spellcheck="false" /></label>' +
-          '<div class="stv-sp-modal-sub" style="line-height:1.5;margin-top:2px;">Free-TV: pega el enlace de su playlist, p. ej. <b>https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_venezuela.m3u8</b>. Si pegas la p?gina de GitHub (lists/venezuela.md) se convierte autom?ticamente.</div>' +
+            '<label class="stv-sp-field"><span>URL de lista M3U / M3U8 (lista completa, no la página .md ni un enlace de un solo canal)</span><input type="url" id="stv-sp-m3u-url" placeholder="https://ejemplo.com/lista.m3u" autocomplete="off" spellcheck="false" /></label>' +
+          '<div class="stv-sp-modal-sub" style="line-height:1.5;margin-top:2px;">Free-TV: pega el enlace de su playlist, p. ej. <b>https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_venezuela.m3u8</b>. Si pegas la página de GitHub (lists/venezuela.md) se convierte autom?ticamente.</div>' +
           '</div>' +
           '<div id="stv-sp-pane-json" style="display:none;">' +
             '<label class="stv-sp-field"><span>Link de API REST o archivo JSON</span><input type="url" id="stv-sp-json-url" placeholder="https://mi-api.com/v1/catalogo" autocomplete="off" spellcheck="false" /></label>' +
@@ -870,7 +870,7 @@ function serverKey(s) {
       topTvBtn.type = "button";
       topTvBtn.className = "stv-top-tv-btn";
       topTvBtn.textContent = "📺 Ver en mi TV";
-      topTvBtn.title = "Abre Super TV en tu Smart TV y manéjalo con el control remoto";
+      topTvBtn.title = "Abre OPENXTV en tu Smart TV y manéjalo con el control remoto";
       topTvBtn.addEventListener("click", function (ev) {
         ev.stopPropagation();
         openModal("tv", bar);

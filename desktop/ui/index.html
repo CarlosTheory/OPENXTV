@@ -1,11 +1,11 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<!-- webOS 25 can expose a real 3840Ã—2160 viewport.  Do not pin it to the
+<!-- webOS 25 can expose a real 3840×2160 viewport.  Do not pin it to the
      1920px design canvas; app.js scales that canvas to the actual display. -->
 <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Super TV para Windows</title>
+<title>OPENXTV</title>
 <link rel="preconnect" href="https://lamovie.org" crossorigin>
 <link rel="dns-prefetch" href="https://lamovie.org">
 <link rel="preconnect" href="https://image.tmdb.org" crossorigin>
@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="css/redesign.css?v=2">
 <link rel="stylesheet" href="css/google-player.css?v=1">
 <link rel="stylesheet" href="css/keyboard-nav.css?v=1">
+<link rel="stylesheet" href="css/openxtv-linux.css?v=2">
 <!-- webOS 1.0-3.5 polyfills for legacy WebKit / Chromium -->
 <script>
 if (typeof Symbol === 'undefined') {
@@ -126,7 +127,7 @@ if (!Array.prototype.findIndex) {
             <stop offset="100%" stop-color="#e11d48"/>
           </linearGradient>
         </defs>
-        <!-- Resplandor azul de cine detrÃ¡s del gato -->
+        <!-- Resplandor azul de cine detrás del gato -->
         <circle cx="210" cy="220" r="190" fill="url(#catGlow)"/>
         <!-- Sombra en el suelo -->
         <ellipse cx="205" cy="366" rx="125" ry="16" fill="#030712" opacity="0.72"/>
@@ -221,14 +222,14 @@ if (!Array.prototype.findIndex) {
         </g>
       </svg>
     </div>
-    <div class="welcome-logo"><img src="images/logo-mark.png" alt="Super TV"></div>
-    <div class="welcome-name">Super TV</div>
-    <div class="welcome-version">PC EDITION Â· v3.1.97</div>
+    <div class="welcome-logo"><img src="images/openxtv-logo.svg" alt="OPENXTV"></div>
+    <div class="welcome-name">OPENXTV</div>
+    <div class="welcome-version">LINUX EDITION · v3.1.97</div>
     <div class="welcome-loading">
       <div class="welcome-loader-bar"><div class="welcome-loader-fill"></div></div>
       <img id="welcome-loading-img" alt="" src="assets/original/welcome/img_welcome_loading1.png" style="display:none">
     </div>
-    <div class="welcome-free">Super TV Â· EdiciÃ³n Windows</div>
+    <div class="welcome-free">OPENXTV · Edición Linux</div>
   </section>
 
   <!-- ============================================================
@@ -242,11 +243,11 @@ if (!Array.prototype.findIndex) {
         <div id="catalog-feedback-title" class="catalog-feedback-title"></div>
         <div id="catalog-feedback-detail" class="catalog-feedback-detail"></div>
       </div>
-      <button id="catalog-feedback-retry" class="catalog-feedback-retry focusable" type="button" aria-label="Reintentar carga del catÃ¡logo" style="display:none">Reintentar</button>
+      <button id="catalog-feedback-retry" class="catalog-feedback-retry focusable" type="button" aria-label="Reintentar carga del catálogo" style="display:none">Reintentar</button>
     </div>
     <div class="home-sidebar-bg"></div>
     <div id="home-tabs" class="home-tabs"></div>
-    <div class="home-port-credit">Super TV <span>PC EDITION</span></div>
+    <div class="home-port-credit">OPENXTV <span>GNU/LINUX</span></div>
     <div id="home-notify" class="home-notify"></div>
   </section>
 
@@ -266,7 +267,7 @@ if (!Array.prototype.findIndex) {
   <section id="screen-search" class="screen">
     <div class="search-keyboard" id="search-keyboard"></div>
     <div class="search-hot" id="search-hot">
-      <div class="search-hot-title">BÃºsqueda popular</div>
+      <div class="search-hot-title">Búsqueda popular</div>
       <div class="search-hot-refresh">Actualizar</div>
       <div class="search-hot-total">Total: <span>10</span></div>
       <div class="search-grid" id="search-hot-grid"></div>
@@ -277,14 +278,14 @@ if (!Array.prototype.findIndex) {
       <div class="search-grid" id="search-result-grid"></div>
       <div class="search-empty" id="search-empty">
         <div class="search-empty-title">No hay resultados</div>
-        <div class="search-empty-hint h1">1. Intente nuevamente usando el nombre de la pelÃ­cula, serie, director o actor para obtener un resultado mÃ¡s preciso.</div>
+        <div class="search-empty-hint h1">1. Intente nuevamente usando el nombre de la película, serie, director o actor para obtener un resultado más preciso.</div>
         <div class="search-empty-hint h2">2. Para buscar canales en vivo, vaya a canales en vivo en modo de pantalla completa</div>
       </div>
     </div>
   </section>
 
   <!-- ============================================================
-       SECCIÃ“N COMPLETA DE UN RIEL  ("Ver mÃ¡s" del carrusel)
+       SECCIÓN COMPLETA DE UN RIEL  ("Ver más" del carrusel)
        ============================================================ -->
   <section id="screen-section" class="screen"></section>
 
@@ -308,7 +309,7 @@ if (!Array.prototype.findIndex) {
       <video id="player-video" class="player-video" preload="auto" playsinline webkit-playsinline></video>
       <!-- Brief transition shown only while an episode advances automatically. -->
       <div class="next-episode-loading" id="next-episode-loading">
-        <div class="next-episode-loading-text">El siguiente capÃ­tulo se estÃ¡<br>cargando...</div>
+        <div class="next-episode-loading-text">El siguiente capítulo se está<br>cargando...</div>
       </div>
       <div class="player-center-stack" id="player-center-stack">
         <div class="player-osd-icon" id="player-osd-icon"></div>
@@ -318,26 +319,26 @@ if (!Array.prototype.findIndex) {
       <div class="player-mode-hint" id="player-mode-hint"></div>
     </div>
     <div class="desktop-player-tools" aria-label="Controles de escritorio">
-      <button type="button" id="desktop-fix-video" class="desktop-tool-button desktop-tool-secondary" title="Reinicio limpio (Hard Reset) en H.264 compatible conservando el segundo actual">ðŸ”§ Reparar vÃ­deo</button>
-      <button type="button" id="desktop-aspect" class="desktop-tool-button desktop-tool-secondary" title="Cambiar el formato de imagen">â–£ Formato: Pantalla completa</button>
-      <button type="button" id="desktop-cast-open" class="desktop-tool-button focusable" title="Transmitir a un televisor DLNA/UPnP">â–£ Transmitir</button>
-      <button type="button" id="desktop-fullscreen" class="desktop-tool-button focusable" title="Pantalla completa (F11 o F)">â›¶ Pantalla completa</button>
+      <button type="button" id="desktop-fix-video" class="desktop-tool-button desktop-tool-secondary" title="Reinicio limpio (Hard Reset) en H.264 compatible conservando el segundo actual">🔧 Reparar vídeo</button>
+      <button type="button" id="desktop-aspect" class="desktop-tool-button desktop-tool-secondary" title="Cambiar el formato de imagen">▣ Formato: Pantalla completa</button>
+      <button type="button" id="desktop-cast-open" class="desktop-tool-button focusable" title="Transmitir a un televisor DLNA/UPnP">▣ Transmitir</button>
+      <button type="button" id="desktop-fullscreen" class="desktop-tool-button focusable" title="Pantalla completa (F11 o F)">⛶ Pantalla completa</button>
     </div>
     <div class="desktop-cast-overlay" id="desktop-cast-overlay" role="dialog" aria-modal="true" aria-labelledby="desktop-cast-title">
       <div class="desktop-cast-panel">
         <div class="desktop-cast-heading">
           <div>
-            <div class="desktop-cast-kicker">XUPER TV 3.1.97 PC</div>
+            <div class="desktop-cast-kicker">OPENXTV 3.1.97 · GNU/LINUX</div>
             <div class="desktop-cast-title" id="desktop-cast-title">Transmitir a tu televisor</div>
             <div class="desktop-cast-subtitle">Busca dispositivos DLNA / UPnP en tu red local</div>
           </div>
-          <button type="button" id="desktop-cast-close" class="desktop-cast-close focusable" aria-label="Cerrar">Ã—</button>
+          <button type="button" id="desktop-cast-close" class="desktop-cast-close focusable" aria-label="Cerrar">×</button>
         </div>
         <div class="desktop-cast-status" id="desktop-cast-status">Preparado para buscar televisores compatibles.</div>
         <div class="desktop-cast-list" id="desktop-cast-list"></div>
         <div class="desktop-cast-footer">
-          <button type="button" id="desktop-cast-refresh" class="desktop-tool-button focusable">â†» Buscar dispositivos</button>
-          <button type="button" id="desktop-cast-stop" class="desktop-tool-button desktop-tool-secondary focusable">Detener transmisiÃ³n</button>
+          <button type="button" id="desktop-cast-refresh" class="desktop-tool-button focusable">↻ Buscar dispositivos</button>
+          <button type="button" id="desktop-cast-stop" class="desktop-tool-button desktop-tool-secondary focusable">Detener transmisión</button>
         </div>
       </div>
     </div>
@@ -418,13 +419,13 @@ if (!Array.prototype.findIndex) {
 
         <!-- Two rows only: playback mode + audio, then screen format. -->
         <div class="psv-row" id="psv-sec-player">
-          <div class="psv-title">REPRODUCCIÃ“N</div>
+          <div class="psv-title">REPRODUCCIÓN</div>
           <div class="psv-grid scrollable" id="psv-player-row">
             <button class="psv-btn focusable" id="psv-btn-p2">Normal</button>
             <button class="psv-btn focusable" id="psv-btn-p1">Modo Fluido</button>
-            <button class="psv-btn focusable psv-btn-config" id="psv-btn-config">Audio y subtÃ­tulos</button>
+            <button class="psv-btn focusable psv-btn-config" id="psv-btn-config">Audio y subtítulos</button>
           </div>
-          <div class="psv-mode-help">Modo Fluido corrige pelÃ­culas con tirones. Puede tardar un poco mÃ¡s en iniciar.</div>
+          <div class="psv-mode-help">Modo Fluido corrige películas con tirones. Puede tardar un poco más en iniciar.</div>
         </div>
 
         <div class="psv-row" id="psv-sec-aspect">
@@ -440,13 +441,13 @@ if (!Array.prototype.findIndex) {
     </div>
   </section>
 
-  <!-- Live column picker (CategorÃ­as de TV). Kept outside the player screen
+  <!-- Live column picker (Categorías de TV). Kept outside the player screen
        so it can be opened from the live home screen or from inside the player. -->
   <div class="player-categories" id="player-categories">
     <div class="pcat-head">
-      <div class="pcat-title">CategorÃ­as de TV</div>
+      <div class="pcat-title">Categorías de TV</div>
       <div class="pcat-sub" id="pcat-sub"></div>
-      <div class="pcat-close focusable" id="pcat-close">â€¹ Volver</div>
+      <div class="pcat-close focusable" id="pcat-close">‹ Volver</div>
     </div>
     <div class="pcat-grid scrollable" id="pcat-grid"></div>
   </div>
@@ -463,14 +464,14 @@ if (!Array.prototype.findIndex) {
             <div class="dps-label">Audio</div>
             <div class="dps-options scrollable" id="dps-audio-options"></div>
           </div>
-          <!-- Calidad de vÃ­deo -->
+          <!-- Calidad de vídeo -->
           <div class="dps-row" id="dps-row-quality">
             <div class="dps-label">Calidad</div>
             <div class="dps-options" id="dps-quality-options"></div>
           </div>
-          <!-- SubtÃ­tulo Switch -->
+          <!-- Subtítulo Switch -->
           <div class="dps-row" id="dps-row-switch">
-            <div class="dps-label">SubtÃ­tulo</div>
+            <div class="dps-label">Subtítulo</div>
             <div class="dps-switch focusable" id="dps-sub-switch">
               <span class="dps-switch-dot"></span>
               <span class="dps-switch-text">OFF</span>
@@ -483,12 +484,12 @@ if (!Array.prototype.findIndex) {
           </div>
           <!-- Subtitle Size -->
           <div class="dps-row dps-sub-subrow" id="dps-row-size">
-            <div class="dps-label">TamaÃ±o</div>
+            <div class="dps-label">Tamaño</div>
             <div class="dps-options" id="dps-size-options">
               <button class="dps-btn focusable is-selected" data-size="normal">Normal</button>
               <button class="dps-btn focusable" data-size="big">Grande</button>
               <button class="dps-btn focusable" data-size="huge">Muy grande</button>
-              <button class="dps-btn focusable" data-size="small">PequeÃ±o</button>
+              <button class="dps-btn focusable" data-size="small">Pequeño</button>
             </div>
           </div>
           <!-- Subtitle Color Style -->
@@ -521,9 +522,9 @@ if (!Array.prototype.findIndex) {
   <div class="dialog-update-overlay" id="dialog-update">
     <div class="dialog-update-box">
       <div class="du-header">
-        <div class="du-badge">ACTUALIZACIÃ“N DISPONIBLE</div>
-        <div class="du-title" id="du-title">Nueva versiÃ³n disponible</div>
-        <div class="du-subtitle" id="du-version-subtitle">VersiÃ³n 2.2.45</div>
+        <div class="du-badge">ACTUALIZACIÓN DISPONIBLE</div>
+        <div class="du-title" id="du-title">Nueva versión disponible</div>
+        <div class="du-subtitle" id="du-version-subtitle">Versión 2.2.45</div>
       </div>
       <div class="du-body">
         <div class="du-section-title">Novedades y mejoras:</div>
@@ -533,12 +534,12 @@ if (!Array.prototype.findIndex) {
             <div class="du-progress-bar-fill" id="du-progress-bar" style="width: 0%;"></div>
           </div>
           <div class="du-status-text" id="du-status-text">Descargando...</div>
-          <div class="du-status-subtext" id="du-status-subtext">Por favor no apagues la TV ni salgas de la aplicaciÃ³n.</div>
+          <div class="du-status-subtext" id="du-status-subtext">Por favor no apagues la TV ni salgas de la aplicación.</div>
         </div>
       </div>
       <div class="du-footer" id="du-footer-actions">
         <button class="du-btn du-btn-primary focusable" id="du-btn-update">Actualizar ahora</button>
-        <button class="du-btn du-btn-secondary focusable" id="du-btn-later">MÃ¡s tarde</button>
+        <button class="du-btn du-btn-secondary focusable" id="du-btn-later">Más tarde</button>
       </div>
     </div>
   </div>
@@ -548,7 +549,7 @@ if (!Array.prototype.findIndex) {
     <div class="dialog-addons-box">
       <div class="da-header">
         <div class="da-title">Addons y Listas de TV (M3U)</div>
-        <div class="da-subtitle">Extiende el catÃ¡logo de canales en vivo con listas IPTV externas (como en Kino APK)</div>
+        <div class="da-subtitle">Extiende el catálogo de canales en vivo con listas IPTV externas (como en Kino APK)</div>
       </div>
       <div class="da-body scrollable">
         <div class="da-section-title" style="margin-top: 4px !important;">Agregar Lista Personalizada (URL M3U / M3U8)</div>
@@ -582,7 +583,7 @@ if (!Array.prototype.findIndex) {
           <input type="text" id="url-kb-input" class="url-kb-input" readonly placeholder="https://" spellcheck="false" autocomplete="off" />
         </div>
         <div class="url-kb-actions">
-          <button class="url-kb-act-btn focusable" id="url-kb-btn-backspace" title="Borrar carÃ¡cter">Borrar</button>
+          <button class="url-kb-act-btn focusable" id="url-kb-btn-backspace" title="Borrar carácter">Borrar</button>
           <button class="url-kb-act-btn focusable" id="url-kb-btn-clear" title="Limpiar todo">Limpiar</button>
           <button class="url-kb-act-btn url-kb-save-btn focusable" id="url-kb-btn-save">Listo</button>
           <button class="url-kb-act-btn url-kb-cancel-btn focusable" id="url-kb-btn-cancel">Cancelar</button>

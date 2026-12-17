@@ -10,7 +10,7 @@
     {
       badge: "Paso 1 de 5 · Bienvenida",
       icon: "✨",
-      title: "Bienvenido a Super TV PC v2.6",
+      title: "Bienvenido a OPENXTV",
       lead: "Todo tu contenido organizado en una interfaz rápida, fluida y lista para mouse, teclado o pantalla táctil.",
       cards: [
         { ico: "🧭", h: "Menú superior", p: "Cambia entre Inicio, TV en vivo, Películas, Series, Anime, Kids, Novelas e Historial. Puedes hacer clic o arrastrar con el dedo/mouse." },
@@ -59,7 +59,7 @@
       cards: [
         { ico: "📲", h: "Botón '📺 Transmitir'", p: "Dentro del reproductor (películas, series o canales en vivo), envía el video actual directo a tu TV por DLNA en segundos." },
         { ico: "🎮", h: "Botón '📺 Ver en mi TV'", p: "Arriba a la derecha te da un enlace local (ej. http://192.168.1.X:8920). Ábrelo en el navegador de tu Smart TV." },
-        { ico: "✅", h: "Control remoto de tu TV", p: "Al abrir ese enlace en tu televisor, manejas todo Super TV directamente con las flechas, OK y Volver de tu control remoto." }
+        { ico: "✅", h: "Control remoto de tu TV", p: "Al abrir ese enlace en tu televisor, manejas todo OPENXTV directamente con las flechas, OK y Volver de tu control remoto." }
       ]
     }
   ];
