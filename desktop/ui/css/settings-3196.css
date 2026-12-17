@@ -1,0 +1,1314 @@
+/* =============================================================================
+   SETTINGS SCREEN ARCHITECTURAL OVERHAUL (Sidebar & VIP Control Center)
+   ============================================================================= */
+#screen-settings {
+  position: absolute !important;
+  left: 0 !important;
+  top: 0 !important;
+  width: 1920px !important;
+  height: 1080px !important;
+  background-color: #0c0c0c !important;
+  overflow: hidden !important;
+  z-index: 50 !important;
+}
+
+/* 1. Sleek Modern Sidebar on Left (460px width) */
+.settings-menu {
+  position: absolute !important;
+  left: 0 !important;
+  top: 0 !important;
+  width: 460px !important;
+  height: 1080px !important;
+  background: #141414 !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
+  padding: 40px 24px 60px 32px !important;
+  box-sizing: border-box !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  scrollbar-width: none !important;
+  z-index: 20 !important;
+}
+
+.settings-menu::-webkit-scrollbar {
+  display: none !important;
+}
+
+/* Category Section Headers in Menu (10-Foot UI Scale) */
+.settings-group {
+  font-size: 19px !important;
+  font-weight: 800 !important;
+  letter-spacing: 1.5px !important;
+  text-transform: uppercase !important;
+  color: #e50914 !important;
+  margin: 28px 0 12px 14px !important;
+}
+
+.settings-group:first-child {
+  margin-top: 4px !important;
+}
+
+/* Settings Menu Item Card */
+.settings-item {
+  position: relative !important;
+  height: 82px !important;
+  margin-bottom: 12px !important;
+  border-radius: 18px !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  padding: 0 20px !important;
+  box-sizing: border-box !important;
+  display: flex !important;
+  align-items: center !important;
+  cursor: pointer !important;
+  transition: all 0.15s ease !important;
+}
+
+.settings-icon {
+  width: 48px !important;
+  height: 48px !important;
+  border-radius: 14px !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin-right: 18px !important;
+  flex-shrink: 0 !important;
+  transition: all 0.15s ease !important;
+}
+
+.settings-icon svg {
+  width: 26px !important;
+  height: 26px !important;
+  stroke: #ffffff !important;
+  fill: none !important;
+  stroke-width: 2 !important;
+}
+
+.settings-text {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  flex: 1 1 auto !important;
+  overflow: hidden !important;
+}
+
+.settings-label {
+  font-size: 24px !important;
+  font-weight: 800 !important;
+  color: #ffffff !important;
+  line-height: 28px !important;
+  letter-spacing: -0.2px !important;
+}
+
+.settings-desc {
+  font-size: 18px !important;
+  font-weight: 600 !important;
+  color: #9ca3af !important;
+  line-height: 22px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  margin-top: 4px !important;
+}
+
+/* Selected state (Active section) */
+.settings-item.is-selected:not(.is-focused) {
+  background: rgba(229, 9, 20, 0.18) !important;
+  border-color: rgba(229, 9, 20, 0.5) !important;
+  border-left: 5px solid #e50914 !important;
+}
+
+.settings-item.is-selected:not(.is-focused) .settings-icon {
+  background: rgba(229, 9, 20, 0.25) !important;
+}
+
+/* Focused / Hover state */
+.settings-item.is-focused,
+.settings-item:hover {
+  background: rgba(255, 255, 255, 0.22) !important;
+  border: 2px solid #ffffff !important;
+  outline: none !important;
+  transform: scale(1.015) translateZ(0) !important;
+  box-shadow: 0 0 0 2px #ffffff, 0 8px 24px rgba(0, 0, 0, 0.7) !important;
+  z-index: 10 !important;
+}
+
+.settings-item.is-focused .settings-icon,
+.settings-item:hover .settings-icon {
+  background: rgba(255, 255, 255, 0.25) !important;
+}
+
+.settings-item.is-focused .settings-label,
+.settings-item:hover .settings-label {
+  color: #ffffff !important;
+  font-weight: 800 !important;
+}
+
+.settings-item.is-focused .settings-desc,
+.settings-item:hover .settings-desc {
+  color: #ffffff !important;
+  opacity: 0.95 !important;
+}
+
+/* 2. Right Canvas Area */
+.settings-right {
+  position: absolute !important;
+  left: 460px !important;
+  top: 0 !important;
+  width: 1460px !important;
+  height: 1080px !important;
+  background-color: #0c0c0c !important;
+  padding: 48px 64px !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+}
+
+.settings-panel {
+  position: absolute !important;
+  left: 0 !important;
+  top: 0 !important;
+  width: 1460px !important;
+  height: 1080px !important;
+  padding: 48px 64px !important;
+  box-sizing: border-box !important;
+}
+
+.settings-right .setting-card,
+.settings-right .panel-box {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 18px !important;
+  padding: 28px !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6) !important;
+}
+
+/* Mini-Player Video Window (Aligned with Cinema Stage in screen-detail) */
+#screen-player.is-mini {
+  display: block !important;
+  background: transparent !important;
+  pointer-events: none !important;
+  z-index: 25 !important;
+}
+
+#screen-player.is-mini .player-stage {
+  position: absolute !important;
+  right: 60px !important;
+  top: 36px !important;
+  left: auto !important;
+  width: 780px !important;
+  height: 438px !important;
+  border-radius: 20px !important;
+  overflow: hidden !important;
+  background: transparent !important;
+  pointer-events: auto !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.95), 0 0 35px rgba(229, 9, 20, 0.12) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+
+#screen-player.is-mini .player-frame {
+  position: absolute !important;
+  left: 0 !important;
+  top: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: 20px !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  opacity: 1 !important;
+}
+
+#screen-player.is-mini .player-video {
+  position: absolute !important;
+  left: 0 !important;
+  top: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  border-radius: 20px !important;
+  display: block !important;
+}
+
+#screen-player.is-mini .player-status {
+  display: none !important;
+}
+
+/* VIP Account Dashboard Styling (Mi Cuenta) */
+.account-panel {
+  background: #0c0c0c !important;
+  padding: 40px 60px !important;
+  box-sizing: border-box !important;
+  overflow-y: auto !important;
+  height: 1080px !important;
+}
+
+.account-header-row {
+  display: -webkit-box !important;
+  display: flex !important;
+  -webkit-box-align: center !important;
+  align-items: center !important;
+  gap: 0 !important;
+  margin-bottom: 28px !important;
+}
+
+.account-avatar {
+  position: static !important;
+  width: 110px !important;
+  height: 110px !important;
+  border-radius: 50% !important;
+  background: #181818 !important;
+  border: 3px solid #e50914 !important;
+  box-shadow: 0 0 30px rgba(229, 9, 20, 0.45) !important;
+  color: #ffffff !important;
+  display: -webkit-box !important;
+  display: flex !important;
+  -webkit-box-align: center !important;
+  align-items: center !important;
+  -webkit-box-pack: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+  margin-right: 28px !important;
+}
+
+.account-avatar svg {
+  width: 64px !important;
+  height: 64px !important;
+  margin: 0 !important;
+  fill: #ffffff !important;
+  stroke: #ffffff !important;
+}
+
+.account-profile-info {
+  display: -webkit-box !important;
+  display: flex !important;
+  -webkit-box-orient: vertical !important;
+  -webkit-box-direction: normal !important;
+  flex-direction: column !important;
+  gap: 0 !important;
+}
+
+.account-number {
+  position: static !important;
+  font-size: 38px !important;
+  font-weight: 900 !important;
+  color: #ffffff !important;
+  letter-spacing: 0.5px !important;
+  line-height: 44px !important;
+  margin-bottom: 8px !important;
+}
+
+.account-badges-row {
+  display: -webkit-box !important;
+  display: flex !important;
+  -webkit-box-align: center !important;
+  align-items: center !important;
+  gap: 0 !important;
+}
+
+.account-badge {
+  padding: 6px 18px !important;
+  border-radius: 20px !important;
+  font-size: 18px !important;
+  font-weight: 800 !important;
+  letter-spacing: 1px !important;
+  text-transform: uppercase !important;
+}
+
+.account-badge:not(:last-child) {
+  margin-right: 12px !important;
+}
+
+.badge-vip {
+  background: rgba(229, 9, 20, 0.25) !important;
+  border: 1px solid #e50914 !important;
+  color: #ffffff !important;
+}
+
+.badge-free {
+  background: rgba(34, 197, 94, 0.2) !important;
+  border: 1px solid #22c55e !important;
+  color: #4ade80 !important;
+}
+
+.badge-device {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  color: #ffffff !important;
+}
+
+/* 3-Card Metrics Dashboard Grid (10-Foot UI Scale) */
+.account-metrics-grid {
+  display: -webkit-box !important;
+  display: flex !important;
+  gap: 0 !important;
+  margin-bottom: 32px !important;
+}
+
+.account-metric-card {
+  -webkit-box-flex: 1 !important;
+  flex: 1 1 0 !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 18px !important;
+  padding: 24px 28px !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5) !important;
+  display: -webkit-box !important;
+  display: flex !important;
+  -webkit-box-orient: vertical !important;
+  -webkit-box-direction: normal !important;
+  flex-direction: column !important;
+  gap: 0 !important;
+}
+
+.account-metric-card:not(:last-child) {
+  margin-right: 20px !important;
+}
+
+.account-metric-card .am-label {
+  font-size: 18px !important;
+  font-weight: 800 !important;
+  letter-spacing: 1.5px !important;
+  text-transform: uppercase !important;
+  color: #e50914 !important;
+  margin-bottom: 8px !important;
+}
+
+.account-metric-card .am-val {
+  font-size: 28px !important;
+  font-weight: 900 !important;
+  color: #ffffff !important;
+  letter-spacing: -0.3px !important;
+  line-height: 34px !important;
+}
+
+.account-metric-card .am-sub {
+  font-size: 18px !important;
+  color: #9ca3af !important;
+  font-weight: 600 !important;
+  margin-top: 4px !important;
+}
+
+/* Quick Actions Row */
+.account-actions-row {
+  position: static !important;
+  display: -webkit-box !important;
+  display: flex !important;
+  gap: 0 !important;
+  margin-bottom: 32px !important;
+}
+
+.account-action-btn:not(:last-child) {
+  margin-right: 18px !important;
+}
+
+.account-action-btn {
+  -webkit-box-flex: 1 !important;
+  flex: 1 1 0 !important;
+  height: 66px !important;
+  line-height: 62px !important;
+  padding: 0 32px !important;
+  border-radius: 18px !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  color: #ffffff !important;
+  font-size: 22px !important;
+  font-weight: 800 !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5) !important;
+  display: -webkit-inline-box !important;
+  display: inline-flex !important;
+  -webkit-box-align: center !important;
+  align-items: center !important;
+  -webkit-box-pack: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  box-sizing: border-box !important;
+  transition: all 0.15s ease !important;
+}
+
+.account-action-btn.is-focused,
+.account-action-btn:hover {
+  background: -webkit-linear-gradient(135deg, #e50914 0%, #b80710 100%) !important;
+  background: linear-gradient(135deg, #e50914 0%, #b80710 100%) !important;
+  border: 2px solid #ffffff !important;
+  outline: none !important;
+  color: #ffffff !important;
+  -webkit-transform: scale(1.025) !important;
+  transform: scale(1.025) !important;
+  box-shadow: 0 0 0 2px #ffffff, 0 8px 24px rgba(229, 9, 20, 0.6) !important;
+  z-index: 10 !important;
+}
+
+/* Storage / Security Info Cards */
+.account-card {
+  position: static !important;
+  width: 100% !important;
+  background: rgba(255, 255, 255, 0.035) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 18px !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6) !important;
+  padding: 26px 32px !important;
+  box-sizing: border-box !important;
+}
+
+.account-card-title {
+  font-size: 26px !important;
+  font-weight: 800 !important;
+  color: #ffffff !important;
+  letter-spacing: -0.2px !important;
+  border-left: 5px solid #e50914 !important;
+  padding-left: 14px !important;
+}
+
+.account-card-text {
+  font-size: 20px !important;
+  color: #d1d5db !important;
+  line-height: 28px !important;
+  margin-top: 10px !important;
+}
+
+/* Addons Panel in Settings - Modern Flow Layout, Zero Collisions */
+.addons-panel {
+  display: none !important;
+}
+
+.addons-panel.is-active {
+  display: -webkit-box !important;
+  display: flex !important;
+  -webkit-box-orient: vertical !important;
+  -webkit-box-direction: normal !important;
+  flex-direction: column !important;
+  -webkit-box-align: start !important;
+  align-items: flex-start !important;
+  padding: 48px 64px !important;
+  box-sizing: border-box !important;
+  height: 1080px !important;
+  overflow-y: auto !important;
+}
+
+.addons-panel .sp-title {
+  position: static !important;
+  top: auto !important;
+  left: auto !important;
+  font-size: 38px !important;
+  font-weight: 900 !important;
+  color: #ffffff !important;
+  border-left: 6px solid #e50914 !important;
+  padding-left: 18px !important;
+  margin: 0 0 16px 0 !important;
+  line-height: 44px !important;
+  width: auto !important;
+  height: auto !important;
+}
+
+.addons-panel .sp-global-note {
+  position: static !important;
+  top: auto !important;
+  left: auto !important;
+  font-size: 22px !important;
+  line-height: 32px !important;
+  color: #9ca3af !important;
+  margin: 0 0 28px 0 !important;
+  width: 100% !important;
+  max-width: 1320px !important;
+  height: auto !important;
+}
+
+.addons-panel .account-card {
+  position: static !important;
+  top: auto !important;
+  left: auto !important;
+  width: 100% !important;
+  max-width: 1320px !important;
+  height: auto !important;
+  min-height: 140px !important;
+  margin: 0 0 32px 0 !important;
+  box-sizing: border-box !important;
+}
+
+.addons-panel .account-action-btn {
+  position: static !important;
+  top: auto !important;
+  left: auto !important;
+  -webkit-box-flex: 0 !important;
+  flex: 0 0 auto !important;
+  align-self: flex-start !important;
+  display: -webkit-inline-box !important;
+  display: inline-flex !important;
+  width: auto !important;
+  height: 68px !important;
+  max-height: 68px !important;
+  line-height: 64px !important;
+  padding: 0 36px !important;
+  border-radius: 18px !important;
+  font-size: 22px !important;
+  font-weight: 800 !important;
+  margin: 0 0 28px 0 !important;
+}
+
+.addons-panel .addons-tip {
+  color: #a1a1aa !important;
+  font-size: 20px !important;
+  line-height: 28px !important;
+  margin-top: 8px !important;
+}
+
+/* History / Mi Lista in Settings */
+.history-panel {
+  background: #141414 !important;
+}
+
+.history-tab {
+  height: 52px !important;
+  line-height: 52px !important;
+  padding: 0 28px !important;
+  border-radius: 12px !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  color: #a3a29b !important;
+  font-size: 22px !important;
+  font-weight: 600 !important;
+  margin-right: 14px !important;
+}
+
+.history-tab.is-selected {
+  background: rgba(229, 9, 20, 0.25) !important;
+  border-color: #e50914 !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+}
+
+.history-tab.is-focused,
+.history-tab:hover {
+  background: rgba(255, 255, 255, 0.2) !important;
+  border-color: #ffffff !important;
+  outline: none !important;
+  box-shadow: 0 0 0 2px #ffffff !important;
+  color: #ffffff !important;
+}
+
+.history-card {
+  border-radius: 14px !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  background: #1f1f1f !important;
+  overflow: hidden !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7) !important;
+}
+
+.history-card.is-focused,
+.history-card:hover {
+  border: 2px solid rgba(255, 255, 255, 0.92) !important;
+  outline: none !important;
+  -webkit-transform: none !important;
+  transform: none !important;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.85) !important;
+  z-index: 10 !important;
+}
+
+/* --- 8. Search Screen: Clean Keyboard & Result Grid (10-Foot UI Scale) --- */
+#screen-search {
+  background-color: #0c0c0c !important;
+}
+
+.search-keyboard .kb-edit {
+  height: 72px !important;
+  line-height: 70px !important;
+  border-radius: 18px !important;
+  font-size: 32px !important;
+  font-weight: 700 !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  color: #ffffff !important;
+  box-sizing: border-box !important;
+  padding: 0 24px !important;
+}
+
+.search-keyboard .kb-edit.is-focused,
+.search-keyboard .kb-edit:focus {
+  border: 2px solid #ffffff !important;
+  background: rgba(255, 255, 255, 0.16) !important;
+  box-shadow: 0 0 0 2px #ffffff, 0 8px 24px rgba(229, 9, 20, 0.6) !important;
+  color: #ffffff !important;
+}
+
+.search-keyboard .kb-edit .placeholder,
+.search-keyboard .kb-edit.is-placeholder {
+  color: #9ca3af !important;
+  font-size: 28px !important;
+}
+
+.search-keyboard .kb-key,
+.search-keyboard .kb-action {
+  border-radius: 14px !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  color: #f3f4f6 !important;
+  font-size: 34px !important;
+  font-weight: 700 !important;
+  -webkit-transition: -webkit-transform 0.15s, background 0.15s !important;
+  transition: transform 0.15s, background 0.15s !important;
+  box-sizing: border-box !important;
+}
+
+.search-keyboard .kb-action.go {
+  font-size: 26px !important;
+  font-weight: 800 !important;
+}
+
+/* Eradicate duplicate PNG icon rendering in search keyboard action buttons */
+.search-keyboard .kb-action .ico,
+.search-keyboard .kb-action.switch .ico,
+.search-keyboard .kb-action.switch.is-focused .ico,
+.search-keyboard .kb-action.clear .ico,
+.search-keyboard .kb-action.clear.is-focused .ico,
+.search-keyboard .kb-action.del .ico,
+.search-keyboard .kb-action.del.is-focused .ico {
+  background-image: none !important;
+  background: transparent !important;
+}
+
+.search-keyboard .kb-action .ico {
+  position: static !important;
+  display: -webkit-box !important;
+  display: flex !important;
+  -webkit-box-align: center !important;
+  align-items: center !important;
+  -webkit-box-pack: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  height: 100% !important;
+  -webkit-transform: none !important;
+  transform: none !important;
+}
+
+.search-keyboard .kb-action.switch .ico {
+  font-size: 26px !important;
+  font-weight: 800 !important;
+  color: inherit !important;
+  line-height: 58px !important;
+  letter-spacing: 0.5px !important;
+}
+
+.search-keyboard .kb-action .ico svg {
+  width: 30px !important;
+  height: 30px !important;
+  display: block !important;
+  color: inherit !important;
+  stroke: currentColor !important;
+  fill: none !important;
+}
+
+.search-keyboard .kb-key.is-focused,
+.search-keyboard .kb-key:hover,
+.search-keyboard .kb-action.is-focused,
+.search-keyboard .kb-action:hover {
+  background: -webkit-linear-gradient(135deg, #e50914 0%, #b80710 100%) !important;
+  background: linear-gradient(135deg, #e50914 0%, #b80710 100%) !important;
+  border: 2px solid #ffffff !important;
+  outline: none !important;
+  color: #ffffff !important;
+  font-weight: 800 !important;
+  -webkit-transform: scale(1.05) translateZ(0) !important;
+  transform: scale(1.05) translateZ(0) !important;
+  box-shadow: 0 0 0 2px #ffffff, 0 8px 24px rgba(229, 9, 20, 0.6) !important;
+  z-index: 10 !important;
+}
+
+.search-keyboard .kb-key.space.is-focused {
+  background-color: #e50914 !important;
+  border-color: #ffffff !important;
+}
+
+.search-keyboard .kb-feedback {
+  border-radius: 14px !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  font-size: 26px !important;
+  font-weight: 600 !important;
+  color: #9ca3af !important;
+  line-height: 65px !important;
+}
+
+.search-keyboard .kb-feedback.is-focused,
+.search-keyboard .kb-feedback:hover {
+  background: rgba(255, 255, 255, 0.22) !important;
+  border: 2px solid #ffffff !important;
+  outline: none !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 0 2px #ffffff, 0 6px 18px rgba(0, 0, 0, 0.7) !important;
+}
+
+/* Search Hot & Suggestions */
+.search-hot-title {
+  font-size: 34px !important;
+  font-weight: 800 !important;
+  color: #ffffff !important;
+  border-left: 5px solid #e50914 !important;
+  padding-left: 14px !important;
+  line-height: 38px !important;
+}
+
+.search-hot-refresh {
+  height: 48px !important;
+  line-height: 44px !important;
+  border-radius: 24px !important;
+  padding: 0 26px !important;
+  width: auto !important;
+  font-size: 22px !important;
+  font-weight: 700 !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  color: #ffffff !important;
+  cursor: pointer !important;
+  outline: none !important;
+  box-sizing: border-box !important;
+  transition: all 0.15s ease !important;
+}
+
+.search-hot-refresh.is-focused,
+.search-hot-refresh:hover {
+  background: -webkit-linear-gradient(135deg, #e50914 0%, #b80710 100%) !important;
+  background: linear-gradient(135deg, #e50914 0%, #b80710 100%) !important;
+  border: 2px solid #ffffff !important;
+  outline: none !important;
+  color: #ffffff !important;
+  -webkit-transform: scale(1.05) translateZ(0) !important;
+  transform: scale(1.05) translateZ(0) !important;
+  box-shadow: 0 0 0 2px #ffffff, 0 8px 24px rgba(229, 9, 20, 0.6) !important;
+}
+
+.search-hot-total {
+  font-size: 24px !important;
+  font-weight: 700 !important;
+  color: #9ca3af !important;
+}
+
+.search-hot-total span {
+  color: #e50914 !important;
+  font-weight: 800 !important;
+}
+
+.search-sug-chip {
+  height: 50px !important;
+  line-height: 46px !important;
+  border-radius: 25px !important;
+  padding: 0 24px !important;
+  font-size: 22px !important;
+  font-weight: 700 !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: #e5e7eb !important;
+  cursor: pointer !important;
+  outline: none !important;
+  box-sizing: border-box !important;
+}
+
+.search-sug-chip.is-focused,
+.search-sug-chip:hover {
+  background: -webkit-linear-gradient(135deg, #e50914 0%, #b80710 100%) !important;
+  background: linear-gradient(135deg, #e50914 0%, #b80710 100%) !important;
+  border: 2px solid #ffffff !important;
+  outline: none !important;
+  color: #ffffff !important;
+  -webkit-transform: scale(1.05) translateZ(0) !important;
+  transform: scale(1.05) translateZ(0) !important;
+  box-shadow: 0 0 0 2px #ffffff, 0 8px 24px rgba(229, 9, 20, 0.6) !important;
+}
+
+/* --- 9. In-Player PlaySetting View (Bottom Sheet on Down Arrow) ------------ */
+.player-playsetting-view {
+  display: none !important;
+}
+
+.player-playsetting-view.is-active {
+  position: absolute !important;
+  left: 0 !important;
+  right: 0 !important;
+  top: auto !important;
+  bottom: 0 !important;
+  width: 1920px !important;
+  min-height: 480px !important;
+  max-height: 640px !important;
+  height: auto !important;
+  padding: 32px 84px 48px 84px !important;
+  background: -webkit-linear-gradient(bottom, rgba(8, 9, 12, 0.99) 0%, rgba(10, 11, 15, 0.96) 65%, rgba(14, 16, 22, 0.7) 88%, transparent 100%) !important;
+  background: linear-gradient(to top, rgba(8, 9, 12, 0.99) 0%, rgba(10, 11, 15, 0.96) 65%, rgba(14, 16, 22, 0.7) 88%, transparent 100%) !important;
+  -webkit-backdrop-filter: blur(28px) !important;
+  backdrop-filter: blur(28px) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+  z-index: 100 !important;
+  box-sizing: border-box !important;
+  display: -webkit-box !important;
+  display: flex !important;
+  -webkit-box-orient: vertical !important;
+  -webkit-box-direction: normal !important;
+  flex-direction: column !important;
+  -webkit-box-pack: end !important;
+  justify-content: flex-end !important;
+  pointer-events: auto !important;
+}
+
+.psv-header {
+  width: 100% !important;
+  display: flex !important;
+  align-items: flex-end !important;
+  justify-content: space-between !important;
+  margin-bottom: 20px !important;
+  padding-bottom: 16px !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+  flex-shrink: 0 !important;
+}
+
+.psv-header-info {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0 !important;
+}
+
+.psv-header-title {
+  font-size: 38px !important;
+  line-height: 46px !important;
+  font-weight: 900 !important;
+  color: #ffffff !important;
+  letter-spacing: -0.5px !important;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.95) !important;
+}
+
+.psv-header-sub {
+  font-size: 22px !important;
+  line-height: 28px !important;
+  font-weight: 600 !important;
+  color: #a3a29b !important;
+  margin-top: 4px !important;
+}
+
+.psv-scroll {
+  width: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0 !important;
+  max-height: 460px !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  scrollbar-width: none !important;
+  padding: 4px 0 8px 0 !important;
+}
+
+.psv-scroll::-webkit-scrollbar {
+  display: none !important;
+}
+
+.psv-row {
+  width: 100% !important;
+  margin-bottom: 16px !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+.psv-row.is-hidden {
+  display: none !important;
+}
+
+.psv-title {
+  font-size: 20px !important;
+  font-weight: 800 !important;
+  letter-spacing: 1.4px !important;
+  color: #a1a1aa !important;
+  text-transform: uppercase !important;
+  border-left: 4px solid #e50914 !important;
+  padding-left: 12px !important;
+  margin-bottom: 12px !important;
+  line-height: 26px !important;
+}
+
+.psv-row.is-row-focused .psv-title {
+  color: #ffffff !important;
+}
+
+.psv-grid {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 0 !important;
+  width: 100% !important;
+  overflow-x: auto !important;
+  scrollbar-width: none !important;
+  padding: 4px 0 8px 0 !important;
+}
+
+.psv-grid::-webkit-scrollbar {
+  display: none !important;
+}
+
+.psv-btn {
+  height: 58px !important;
+  line-height: 56px !important;
+  padding: 0 30px !important;
+  border-radius: 12px !important;
+  background: rgba(255, 255, 255, 0.07) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: #f4f4f5 !important;
+  font-size: 24px !important;
+  font-weight: 700 !important;
+  margin-right: 14px !important;
+  flex-shrink: 0 !important;
+  white-space: nowrap !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4) !important;
+  -webkit-transition: transform 0.15s ease, background 0.15s, border-color 0.15s !important;
+  transition: transform 0.15s ease, background 0.15s, border-color 0.15s !important;
+  cursor: pointer !important;
+  box-sizing: border-box !important;
+}
+
+.psv-btn:last-child {
+  margin-right: 0 !important;
+}
+
+.psv-btn.is-selected {
+  background: rgba(229, 9, 20, 0.28) !important;
+  border-color: #e50914 !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+}
+
+.psv-btn.is-focused,
+.psv-btn:hover {
+  background: -webkit-linear-gradient(135deg, #e50914 0%, #b80710 100%) !important;
+  background: linear-gradient(135deg, #e50914 0%, #b80710 100%) !important;
+  border: 2px solid #ffffff !important;
+  outline: none !important;
+  color: #ffffff !important;
+  font-weight: 800 !important;
+  -webkit-transform: scale(1.03) !important;
+  transform: scale(1.03) !important;
+  box-shadow: 0 0 0 2px #ffffff, 0 8px 24px rgba(229, 9, 20, 0.6) !important;
+  z-index: 10 !important;
+}
+
+.psv-btn.is-focused *,
+.psv-btn:hover * {
+  color: #ffffff !important;
+}
+
+.psv-mode-help {
+  margin-top: 12px !important;
+  font-size: 18px !important;
+  color: #a1a1aa !important;
+  line-height: 24px !important;
+}
+
+/* Chapter selection within bottom sheet */
+.psv-season-btn,
+.psv-all-episodes-btn {
+  height: 52px !important;
+  line-height: 52px !important;
+  margin-right: 12px !important;
+  padding: 0 24px !important;
+  border-radius: 10px !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  color: #e6e0d4 !important;
+  font-size: 22px !important;
+  font-weight: 600 !important;
+}
+
+.psv-season-btn.is-selected {
+  border-color: #e50914 !important;
+  background: rgba(229, 9, 20, 0.25) !important;
+  color: #ffffff !important;
+}
+
+.psv-season-btn.is-focused,
+.psv-season-btn:hover,
+.psv-all-episodes-btn.is-focused,
+.psv-all-episodes-btn:hover {
+  background: rgba(255, 255, 255, 0.22) !important;
+  border-color: #ffffff !important;
+  outline: none !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 0 2px #ffffff, 0 4px 12px rgba(0, 0, 0, 0.5) !important;
+}
+
+.psv-ep-btn {
+  width: 120px !important;
+  min-width: 120px !important;
+  height: 64px !important;
+  line-height: 64px !important;
+  margin-right: 12px !important;
+  border-radius: 12px !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  color: #ffffff !important;
+  font-size: 26px !important;
+  font-weight: 700 !important;
+  text-align: center !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5) !important;
+  -webkit-transition: transform 0.15s ease, background 0.15s !important;
+  transition: transform 0.15s ease, background 0.15s !important;
+}
+
+.psv-ep-btn.is-selected,
+.psv-ep-btn.is-current {
+  background: rgba(229, 9, 20, 0.3) !important;
+  border-color: #e50914 !important;
+  color: #ffffff !important;
+}
+
+.psv-ep-btn.is-focused,
+.psv-ep-btn:hover {
+  background: rgba(255, 255, 255, 0.22) !important;
+  border-color: #ffffff !important;
+  outline: none !important;
+  color: #ffffff !important;
+  -webkit-transform: none !important;
+  transform: none !important;
+  box-shadow: 0 0 0 2px #ffffff, 0 6px 18px rgba(0, 0, 0, 0.7) !important;
+  z-index: 10 !important;
+}
+
+.psv-ep-btn.is-focused *,
+.psv-ep-btn:hover * {
+  color: #ffffff !important;
+}
+
+.psv-range-btn {
+  height: 42px !important;
+  line-height: 42px !important;
+  padding: 0 18px !important;
+  margin-right: 12px !important;
+  border-radius: 8px !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  color: #a3a29b !important;
+  font-size: 20px !important;
+  font-weight: 600 !important;
+}
+
+.psv-range-btn.is-selected {
+  background: rgba(229, 9, 20, 0.25) !important;
+  border-color: #e50914 !important;
+  color: #ffffff !important;
+}
+
+.psv-range-btn.is-focused,
+.psv-range-btn:hover {
+  background: rgba(255, 255, 255, 0.22) !important;
+  border-color: #ffffff !important;
+  outline: none !important;
+  box-shadow: 0 0 0 2px #ffffff !important;
+  color: #ffffff !important;
+  -webkit-transform: scale(1.025) !important;
+  transform: scale(1.025) !important;
+}
+
+/* --- 10. VOD InfoBar & Seekbar -------------------------------------------- */
+.player-vod-infobar {
+  background: -webkit-linear-gradient(bottom, rgba(18, 18, 18, 0.98) 0%, rgba(18, 18, 18, 0.75) 55%, rgba(18, 18, 18, 0) 100%) !important;
+  background: linear-gradient(to top, rgba(18, 18, 18, 0.98) 0%, rgba(18, 18, 18, 0.75) 55%, rgba(18, 18, 18, 0) 100%) !important;
+}
+
+.vod-infobar-poster {
+  border-radius: 12px !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.8) !important;
+}
+
+.vod-seekbar {
+  height: 10px !important;
+  background: rgba(255, 255, 255, 0.18) !important;
+  border-radius: 6px !important;
+}
+
+.vod-seek-buffered {
+  background: rgba(255, 255, 255, 0.35) !important;
+  border-radius: 6px !important;
+}
+
+.vod-seek-progress {
+  background: #e50914 !important;
+  border-radius: 6px !important;
+  box-shadow: 0 0 10px rgba(229, 9, 20, 0.8) !important;
+}
+
+.vod-seek-thumb {
+  width: 22px !important;
+  height: 22px !important;
+  border-radius: 50% !important;
+  background: #ffffff !important;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.8), 0 0 14px rgba(229, 9, 20, 0.6) !important;
+}
+
+.vod-seekbar.is-focused,
+.vod-seekbar.is-scrubbing {
+  height: 14px !important;
+  outline: none !important;
+  box-shadow: 0 0 0 2px #ffffff, 0 0 16px rgba(255, 255, 255, 0.5) !important;
+}
+
+.vod-time-current {
+  font-size: 26px !important;
+  font-weight: 700 !important;
+  color: #ffffff !important;
+}
+
+.vod-time-total {
+  font-size: 26px !important;
+  font-weight: 600 !important;
+  color: #a3a29b !important;
+}
+
+.vod-infobar-title {
+  font-size: 36px !important;
+  font-weight: 800 !important;
+  color: #ffffff !important;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9) !important;
+}
+
+.vod-tip {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  padding: 6px 14px !important;
+  border-radius: 8px !important;
+  margin-left: 14px !important;
+}
+
+.vod-tip span {
+  font-size: 19px !important;
+  font-weight: 600 !important;
+  color: #e9e4d8 !important;
+}
+
+/* --- 11. "Ajuste de reproducir" Dialog (Consolidado al inicio de clean.css) --- */
+
+/* --- 12. Full-Screen Section Explorer ("Ver más") ------------------------- */
+#screen-section {
+  background-color: #141414 !important;
+}
+
+.section-head {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+.section-title {
+  font-size: 38px !important;
+  font-weight: 800 !important;
+  color: #ffffff !important;
+  letter-spacing: 0.5px !important;
+}
+
+.section-back {
+  border-radius: 12px !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: #ffffff !important;
+  font-size: 22px !important;
+  font-weight: 600 !important;
+}
+
+.section-back.is-focused,
+.section-back:hover {
+  background: rgba(255, 255, 255, 0.22) !important;
+  border-color: #ffffff !important;
+  outline: none !important;
+  box-shadow: 0 0 0 2px #ffffff, 0 4px 14px rgba(0, 0, 0, 0.6) !important;
+  color: #ffffff !important;
+}
+
+.section-cat-item,
+.section-sidebar-btn {
+  border-radius: 12px !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  color: #e6e0d4 !important;
+  font-size: 24px !important;
+  font-weight: 600 !important;
+}
+
+.section-cat-item.is-selected {
+  background: rgba(37, 99, 235, 0.3) !important;
+  border-color: #e50914 !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+}
+
+.section-cat-item.is-focused,
+.section-cat-item:hover,
+.section-sidebar-btn.is-focused,
+.section-sidebar-btn:hover {
+  background: rgba(255, 255, 255, 0.22) !important;
+  border-color: #ffffff !important;
+  outline: none !important;
+  color: #ffffff !important;
+  font-weight: 800 !important;
+  box-shadow: 0 0 0 2px #ffffff, 0 4px 14px rgba(0, 0, 0, 0.6) !important;
+}
+
+.section-page-btn {
+  height: 52px !important;
+  padding: 0 24px !important;
+  border-radius: 10px !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: #ffffff !important;
+  font-size: 22px !important;
+  font-weight: 600 !important;
+}
+
+.section-page-btn.is-focused,
+.section-page-btn:hover {
+  background: rgba(255, 255, 255, 0.22) !important;
+  border-color: #ffffff !important;
+  outline: none !important;
+  box-shadow: 0 0 0 2px #ffffff, 0 4px 14px rgba(0, 0, 0, 0.6) !important;
+  color: #ffffff !important;
+}
+
+/* --- 13. Universal Anti-White-Blindness & High-Contrast Guard ------------- */
+.focusable.is-focused,
+.focusable:hover,
+button.is-focused,
+button:hover,
+.tab-item.is-focused,
+.tab-item:hover,
+.detail-btn.is-focused,
+.detail-btn:hover,
+.psv-btn.is-focused,
+.psv-btn:hover,
+.psv-ep-btn.is-focused,
+.psv-ep-btn:hover,
+.account-action-btn.is-focused,
+.account-action-btn:hover,
+.settings-item.is-focused,
+.settings-item:hover,
+.kb-key.is-focused,
+.kb-key:hover,
+.kb-action.is-focused,
+.kb-action:hover {
+  color: #ffffff !important;
+}
+
+.focusable.is-focused *,
+.focusable:hover *,
+button.is-focused *,
+button:hover *,
+.tab-item.is-focused *,
+.tab-item:hover *,
+.detail-btn.is-focused *,
+.detail-btn:hover *,
+.psv-btn.is-focused *,
+.psv-btn:hover *,
+.psv-ep-btn.is-focused *,
+.psv-ep-btn:hover *,
+.account-action-btn.is-focused *,
+.account-action-btn:hover *,
+.settings-item.is-focused *,
+.settings-item:hover *,
+.kb-key.is-focused *,
+.kb-key:hover *,
+.kb-action.is-focused *,
+.kb-action:hover * {
+  color: #ffffff !important;
+}
+
+
+
+

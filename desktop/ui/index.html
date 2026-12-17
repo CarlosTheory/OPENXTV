@@ -1,0 +1,615 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<!-- webOS 25 can expose a real 3840Ã—2160 viewport.  Do not pin it to the
+     1920px design canvas; app.js scales that canvas to the actual display. -->
+<meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Super TV para Windows</title>
+<link rel="preconnect" href="https://lamovie.org" crossorigin>
+<link rel="dns-prefetch" href="https://lamovie.org">
+<link rel="preconnect" href="https://image.tmdb.org" crossorigin>
+<link rel="dns-prefetch" href="https://image.tmdb.org">
+<link rel="stylesheet" href="css/style.css?v=3.1.97">
+<link rel="stylesheet" href="css/ui-refresh.css?v=3.1.97">
+<link rel="stylesheet" href="css/clean.css?v=3.1.97">
+<link rel="stylesheet" href="css/settings-3196.css?v=3.1.97">
+<link rel="stylesheet" href="css/desktop-patches.css">
+<link rel="stylesheet" href="css/redesign.css?v=2">
+<link rel="stylesheet" href="css/google-player.css?v=1">
+<link rel="stylesheet" href="css/keyboard-nav.css?v=1">
+<!-- webOS 1.0-3.5 polyfills for legacy WebKit / Chromium -->
+<script>
+if (typeof Symbol === 'undefined') {
+  window.Symbol = Symbol = function (desc) { return '__sym_' + (desc || '') + '_' + Math.random(); };
+  Symbol.toPrimitive = window.Symbol.toPrimitive = '__toPrimitive__';
+  Symbol.iterator = window.Symbol.iterator = '__iterator__';
+  Symbol.toStringTag = window.Symbol.toStringTag = '__toStringTag__';
+} else if (!window.Symbol.toPrimitive) {
+  Symbol.toPrimitive = window.Symbol.toPrimitive = '__toPrimitive__';
+}
+if (!Array.prototype.includes) {
+  Array.prototype.includes = function (search, start) {
+    if (this == null) { throw new TypeError("this is null or not defined"); }
+    var o = Object(this), len = o.length >>> 0;
+    if (len === 0) { return false; }
+    var n = start | 0, k = Math.max(n >= 0 ? n : len - Math.abs(n), 0);
+    while (k < len) {
+      if (search === o[k] || (search !== search && o[k] !== o[k])) { return true; }
+      k++;
+    }
+    return false;
+  };
+}
+if (!String.prototype.includes) {
+  String.prototype.includes = function (search, start) {
+    if (typeof start !== "number") { start = 0; }
+    if (start + search.length > this.length) { return false; }
+    return this.indexOf(search, start) !== -1;
+  };
+}
+if (!String.prototype.startsWith) {
+  String.prototype.startsWith = function (search, pos) {
+    pos = !pos || pos < 0 ? 0 : +pos;
+    return this.substring(pos, pos + search.length) === search;
+  };
+}
+if (!String.prototype.endsWith) {
+  String.prototype.endsWith = function (search, len) {
+    if (len === undefined || len > this.length) { len = this.length; }
+    return this.substring(len - search.length, len) === search;
+  };
+}
+if (typeof Object.assign !== "function") {
+  Object.assign = function (target) {
+    if (target == null) { throw new TypeError("Cannot convert undefined or null to object"); }
+    var to = Object(target);
+    for (var i = 1; i < arguments.length; i++) {
+      var src = arguments[i];
+      if (src != null) {
+        for (var k in src) {
+          if (Object.prototype.hasOwnProperty.call(src, k)) { to[k] = src[k]; }
+        }
+      }
+    }
+    return to;
+  };
+}
+if (!Math.trunc) {
+  Math.trunc = function (v) { v = +v; return (v - v % 1) || (!isFinite(v) || v === 0 ? v : v < 0 ? -0 : 0); };
+}
+if (!Array.prototype.find) {
+  Array.prototype.find = function (pred, thisArg) {
+    if (this == null) { throw new TypeError("this is null or not defined"); }
+    var o = Object(this), len = o.length >>> 0;
+    for (var i = 0; i < len; i++) {
+      var val = o[i];
+      if (pred.call(thisArg, val, i, o)) { return val; }
+    }
+    return undefined;
+  };
+}
+if (!Array.prototype.findIndex) {
+  Array.prototype.findIndex = function (pred, thisArg) {
+    if (this == null) { throw new TypeError("this is null or not defined"); }
+    var o = Object(this), len = o.length >>> 0;
+    for (var i = 0; i < len; i++) {
+      if (pred.call(thisArg, o[i], i, o)) { return i; }
+    }
+    return -1;
+  };
+}
+</script>
+</head>
+<body>
+<div id="app">
+
+  <!-- ============================================================
+       WELCOME  (activity_welcome.xml + welcome_style)
+       design_width 1920 / design_width_in_dp 1280  ->  1dp = 1.5px
+       ============================================================ -->
+  <section id="screen-welcome" class="screen is-active">
+    <div class="welcome-mascot" aria-hidden="true">
+      <svg class="welcome-cat-svg" viewBox="0 0 420 420" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="catGlow" cx="50%" cy="55%" r="48%">
+            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.32"/>
+            <stop offset="55%" stop-color="#2563eb" stop-opacity="0.12"/>
+            <stop offset="100%" stop-color="#080c14" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="lensBlue" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#38bdf8"/>
+            <stop offset="100%" stop-color="#0284c7"/>
+          </linearGradient>
+          <linearGradient id="lensRed" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#fb7185"/>
+            <stop offset="100%" stop-color="#e11d48"/>
+          </linearGradient>
+        </defs>
+        <!-- Resplandor azul de cine detrÃ¡s del gato -->
+        <circle cx="210" cy="220" r="190" fill="url(#catGlow)"/>
+        <!-- Sombra en el suelo -->
+        <ellipse cx="205" cy="366" rx="125" ry="16" fill="#030712" opacity="0.72"/>
+
+        <!-- Cola animada -->
+        <g class="cat-tail">
+          <path d="M292 332 C340 332 356 296 350 236 C346 206 364 188 352 174 C340 162 320 174 322 198 C324 236 322 292 284 300 Z" fill="#1b2226"/>
+        </g>
+
+        <!-- Cuerpo del gato negro -->
+        <path d="M116 352 C102 314 106 238 134 202 L276 202 C304 238 308 314 294 352 C284 366 254 368 236 364 L174 364 C156 368 126 366 116 352 Z" fill="#1b2226"/>
+        <!-- Patitas inferiores -->
+        <ellipse cx="130" cy="350" rx="34" ry="18" fill="#151b1e"/>
+        <ellipse cx="256" cy="350" rx="36" ry="18" fill="#151b1e"/>
+        <path d="M114 358 v-10 M126 360 v-11 M138 358 v-10" stroke="#475569" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M240 358 v-10 M252 360 v-11 M264 358 v-10" stroke="#475569" stroke-width="2.5" stroke-linecap="round"/>
+
+        <!-- Cabeza + orejas + lentes 3D -->
+        <g class="cat-head">
+          <!-- Oreja izquierda -->
+          <g class="cat-ear-l">
+            <path d="M122 128 L128 66 C130 56 142 54 150 62 L182 96 Z" fill="#1b2226"/>
+            <path d="M134 114 L138 78 L166 102 Z" fill="#4b5563"/>
+          </g>
+          <!-- Oreja derecha -->
+          <g class="cat-ear-r">
+            <path d="M288 128 L282 66 C280 56 268 54 260 62 L228 96 Z" fill="#1b2226"/>
+            <path d="M276 114 L272 78 L244 102 Z" fill="#4b5563"/>
+          </g>
+          <!-- Cabeza -->
+          <ellipse cx="205" cy="150" rx="94" ry="74" fill="#1b2226"/>
+          <!-- Bigotes -->
+          <g stroke="#334155" stroke-width="3.5" stroke-linecap="round">
+            <line x1="88" y1="146" x2="118" y2="150"/>
+            <line x1="84" y1="160" x2="116" y2="160"/>
+            <line x1="90" y1="174" x2="118" y2="170"/>
+            <line x1="322" y1="146" x2="292" y2="150"/>
+            <line x1="326" y1="160" x2="294" y2="160"/>
+            <line x1="320" y1="174" x2="292" y2="170"/>
+          </g>
+          <!-- Nariz y boca animada (masticando) -->
+          <g class="cat-mouth">
+            <polygon points="200,152 210,152 205,158" fill="#f8fafc"/>
+            <path d="M205 158 L205 170 M205 170 L198 177 M205 170 L212 177" stroke="#f8fafc" stroke-width="3" stroke-linecap="round" fill="none"/>
+            <ellipse class="cat-mouth-open" cx="205" cy="175" rx="7" ry="5" fill="#fb7185"/>
+          </g>
+          <!-- Lentes 3D (azul izquierda, rojo derecha) -->
+          <g class="cat-glasses">
+            <path d="M112 126 C112 120 118 116 128 116 L192 118 C199 118 202 124 205 124 C208 124 211 118 218 118 L282 116 C292 116 298 120 298 126 L292 158 C288 170 274 176 254 176 L226 174 C214 172 210 162 205 148 C200 162 196 172 184 174 L156 176 C136 176 122 170 118 158 Z" fill="#374151"/>
+            <rect x="128" y="126" width="64" height="40" rx="12" fill="url(#lensBlue)"/>
+            <rect x="218" y="126" width="64" height="40" rx="12" fill="url(#lensRed)"/>
+            <!-- Reflejo animado en los lentes -->
+            <path class="cat-lens-shine" d="M138 130 L152 130 L140 162 L128 162 Z M228 130 L242 130 L230 162 L218 162 Z" fill="#ffffff" opacity="0.32"/>
+          </g>
+        </g>
+
+        <!-- Palomitas en el balde -->
+        <g class="cat-popcorn-pile">
+          <circle cx="144" cy="240" r="14" fill="#fffbeb"/>
+          <circle cx="164" cy="228" r="16" fill="#fef3c7"/>
+          <circle cx="188" cy="222" r="17" fill="#ffffff"/>
+          <circle cx="212" cy="228" r="16" fill="#fffbeb"/>
+          <circle cx="232" cy="238" r="14" fill="#fef3c7"/>
+          <circle cx="176" cy="212" r="13" fill="#ffffff"/>
+          <circle cx="202" cy="210" r="14" fill="#fef3c7"/>
+          <circle cx="152" cy="244" r="12" fill="#ffffff"/>
+          <circle cx="222" cy="244" r="12" fill="#ffffff"/>
+        </g>
+
+        <!-- Balde de palomitas rojo y blanco -->
+        <g class="cat-bucket">
+          <polygon points="126,246 248,246 232,360 142,360" fill="#f8fafc"/>
+          <polygon points="126,246 150,246 158,360 142,360" fill="#ef4444"/>
+          <polygon points="172,246 202,246 198,360 176,360" fill="#ef4444"/>
+          <polygon points="224,246 248,246 232,360 216,360" fill="#ef4444"/>
+          <rect x="120" y="240" width="134" height="12" rx="6" fill="#e2e8f0"/>
+        </g>
+
+        <!-- Pata izquierda sujetando el balde -->
+        <path d="M104 256 C94 278 106 300 132 302 C146 303 154 294 150 282 C146 272 132 268 122 256 Z" fill="#151b1e"/>
+
+        <!-- Pata derecha animada llevando una palomita a la boca -->
+        <g class="cat-eating-paw">
+          <!-- Palomita en la patita -->
+          <g class="cat-popcorn-bite">
+            <circle cx="218" cy="272" r="9" fill="#ffffff"/>
+            <circle cx="226" cy="268" r="8" fill="#fef3c7"/>
+            <circle cx="222" cy="278" r="7" fill="#fffbeb"/>
+          </g>
+          <path d="M276 266 C260 264 234 266 220 274 C210 280 212 296 226 298 C244 300 268 294 282 288 Z" fill="#151b1e"/>
+          <path d="M222 282 h10 M220 288 h10" stroke="#475569" stroke-width="2" stroke-linecap="round"/>
+        </g>
+      </svg>
+    </div>
+    <div class="welcome-logo"><img src="images/logo-mark.png" alt="Super TV"></div>
+    <div class="welcome-name">Super TV</div>
+    <div class="welcome-version">PC EDITION Â· v3.1.97</div>
+    <div class="welcome-loading">
+      <div class="welcome-loader-bar"><div class="welcome-loader-fill"></div></div>
+      <img id="welcome-loading-img" alt="" src="assets/original/welcome/img_welcome_loading1.png" style="display:none">
+    </div>
+    <div class="welcome-free">Super TV Â· EdiciÃ³n Windows</div>
+  </section>
+
+  <!-- ============================================================
+       HOME  (activity_home.xml)
+       ============================================================ -->
+  <section id="screen-home" class="screen">
+    <div id="home-pages" class="home-pages"></div>
+    <div id="catalog-feedback" class="catalog-feedback" role="status" aria-live="polite" aria-busy="false" style="display:none">
+      <div class="catalog-feedback-mark" aria-hidden="true"></div>
+      <div class="catalog-feedback-copy">
+        <div id="catalog-feedback-title" class="catalog-feedback-title"></div>
+        <div id="catalog-feedback-detail" class="catalog-feedback-detail"></div>
+      </div>
+      <button id="catalog-feedback-retry" class="catalog-feedback-retry focusable" type="button" aria-label="Reintentar carga del catÃ¡logo" style="display:none">Reintentar</button>
+    </div>
+    <div class="home-sidebar-bg"></div>
+    <div id="home-tabs" class="home-tabs"></div>
+    <div class="home-port-credit">Super TV <span>PC EDITION</span></div>
+    <div id="home-notify" class="home-notify"></div>
+  </section>
+
+  <!-- ============================================================
+       VOD DETAILS  (activity_voddetails.xml)
+       ============================================================ -->
+  <section id="screen-detail" class="screen">
+    <div class="detail-left" id="detail-left"></div>
+    <div class="detail-player" id="detail-player"></div>
+    <div class="detail-buttons" id="detail-buttons"></div>
+    <div class="detail-bottom" id="detail-bottom"></div>
+  </section>
+
+  <!-- ============================================================
+       SEARCH  (activity_vodsearch.xml)
+       ============================================================ -->
+  <section id="screen-search" class="screen">
+    <div class="search-keyboard" id="search-keyboard"></div>
+    <div class="search-hot" id="search-hot">
+      <div class="search-hot-title">BÃºsqueda popular</div>
+      <div class="search-hot-refresh">Actualizar</div>
+      <div class="search-hot-total">Total: <span>10</span></div>
+      <div class="search-grid" id="search-hot-grid"></div>
+    </div>
+    <div class="search-results" id="search-results">
+      <div class="search-nav" id="search-nav"></div>
+      <div class="search-suggestions" id="search-suggestions"></div>
+      <div class="search-grid" id="search-result-grid"></div>
+      <div class="search-empty" id="search-empty">
+        <div class="search-empty-title">No hay resultados</div>
+        <div class="search-empty-hint h1">1. Intente nuevamente usando el nombre de la pelÃ­cula, serie, director o actor para obtener un resultado mÃ¡s preciso.</div>
+        <div class="search-empty-hint h2">2. Para buscar canales en vivo, vaya a canales en vivo en modo de pantalla completa</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SECCIÃ“N COMPLETA DE UN RIEL  ("Ver mÃ¡s" del carrusel)
+       ============================================================ -->
+  <section id="screen-section" class="screen"></section>
+
+  <!-- ============================================================
+       SETTINGS  (activity_setting.xml)
+       ============================================================ -->
+  <section id="screen-settings" class="screen">
+    <div class="settings-menu" id="settings-menu"></div>
+    <div class="settings-right" id="settings-right"></div>
+  </section>
+
+  <!-- ============================================================
+       FULLSCREEN LIVE PLAYER  (layout_live_infobar.xml + frag_live_channel.xml)
+       ============================================================ -->
+  <section id="screen-player" class="screen">
+    <div class="player-stage" id="player-stage">
+      <div class="player-frame"></div>
+      <!-- Starfish honours preload="none" very aggressively: it starts VOD
+           with almost no decoded reserve, which makes a local authenticated
+           proxy look like it is stuttering.  Keep a normal media buffer. -->
+      <video id="player-video" class="player-video" preload="auto" playsinline webkit-playsinline></video>
+      <!-- Brief transition shown only while an episode advances automatically. -->
+      <div class="next-episode-loading" id="next-episode-loading">
+        <div class="next-episode-loading-text">El siguiente capÃ­tulo se estÃ¡<br>cargando...</div>
+      </div>
+      <div class="player-center-stack" id="player-center-stack">
+        <div class="player-osd-icon" id="player-osd-icon"></div>
+        <div class="player-status" id="player-status"></div>
+      </div>
+      <!-- Large, temporary hint shown when playback runs in Modo Fluido. -->
+      <div class="player-mode-hint" id="player-mode-hint"></div>
+    </div>
+    <div class="desktop-player-tools" aria-label="Controles de escritorio">
+      <button type="button" id="desktop-fix-video" class="desktop-tool-button desktop-tool-secondary" title="Reinicio limpio (Hard Reset) en H.264 compatible conservando el segundo actual">ðŸ”§ Reparar vÃ­deo</button>
+      <button type="button" id="desktop-aspect" class="desktop-tool-button desktop-tool-secondary" title="Cambiar el formato de imagen">â–£ Formato: Pantalla completa</button>
+      <button type="button" id="desktop-cast-open" class="desktop-tool-button focusable" title="Transmitir a un televisor DLNA/UPnP">â–£ Transmitir</button>
+      <button type="button" id="desktop-fullscreen" class="desktop-tool-button focusable" title="Pantalla completa (F11 o F)">â›¶ Pantalla completa</button>
+    </div>
+    <div class="desktop-cast-overlay" id="desktop-cast-overlay" role="dialog" aria-modal="true" aria-labelledby="desktop-cast-title">
+      <div class="desktop-cast-panel">
+        <div class="desktop-cast-heading">
+          <div>
+            <div class="desktop-cast-kicker">XUPER TV 3.1.97 PC</div>
+            <div class="desktop-cast-title" id="desktop-cast-title">Transmitir a tu televisor</div>
+            <div class="desktop-cast-subtitle">Busca dispositivos DLNA / UPnP en tu red local</div>
+          </div>
+          <button type="button" id="desktop-cast-close" class="desktop-cast-close focusable" aria-label="Cerrar">Ã—</button>
+        </div>
+        <div class="desktop-cast-status" id="desktop-cast-status">Preparado para buscar televisores compatibles.</div>
+        <div class="desktop-cast-list" id="desktop-cast-list"></div>
+        <div class="desktop-cast-footer">
+          <button type="button" id="desktop-cast-refresh" class="desktop-tool-button focusable">â†» Buscar dispositivos</button>
+          <button type="button" id="desktop-cast-stop" class="desktop-tool-button desktop-tool-secondary focusable">Detener transmisiÃ³n</button>
+        </div>
+      </div>
+    </div>
+    <!-- Live Channel List Rail (Left Sidebar) -->
+    <div class="player-channels" id="player-channels"></div>
+    <!-- Live TV InfoBar -->
+    <div class="player-infobar" id="player-infobar"></div>
+    <!-- VOD InfoBar (from XuperTV layout_mf_infobar.xml) -->
+    <div class="player-vod-infobar" id="player-vod-infobar">
+      <img class="vod-infobar-poster" id="vod-infobar-poster" alt="" src="assets/original/common/bg_placehoder_vertical.png">
+      <div class="vod-infobar-content">
+        <div class="vod-seekbar-row">
+          <span class="vod-time-current" id="vod-time-current">00:00:00</span>
+          <div class="vod-seekbar" id="vod-seekbar">
+            <div class="vod-seek-buffered" id="vod-seek-buffered"></div>
+            <div class="vod-seek-progress" id="vod-seek-progress"></div>
+            <div class="vod-seek-thumb" id="vod-seek-thumb"></div>
+          </div>
+          <span class="vod-time-total" id="vod-time-total">00:00:00</span>
+        </div>
+        <div class="vod-bottom-row">
+          <div class="vod-infobar-title" id="vod-infobar-title"></div>
+          <div class="vod-mode-badge" id="vod-mode-badge"></div>
+          <div class="vod-infobar-tips">
+            <div class="vod-tip"><img src="assets/original/common/icon_info_exit.png" alt=""><span>Salir</span></div>
+            <div class="vod-tip"><img src="assets/original/common/icon_info_ok.png" alt=""><span>Pausa/Play</span></div>
+            <div class="vod-tip"><img src="assets/original/common/icon_info_back.png" alt=""><span>-10s</span></div>
+            <div class="vod-tip"><img src="assets/original/common/icon_info_fast.png" alt=""><span>+10s</span></div>
+            <div class="vod-tip"><img src="assets/original/common/icon_info_menu.png" alt=""><span>Ajustes (Abajo)</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- VOD Subtitle Text Overlay -->
+    <div class="player-subtitles" id="player-subtitles"></div>
+
+    <!-- Season/episode browser (in-player). Netflix-style: seasons on the
+         left, episode list on the right; both scroll with focus. Replaces the
+         cramped season/group/episode pill rows of the reference panel. -->
+    <div class="player-episodes" id="player-episodes">
+      <div class="pe-head">
+        <div class="pe-title" id="pe-title"></div>
+        <div class="pe-sub" id="pe-sub"></div>
+      </div>
+      <div class="pe-body">
+        <div class="pe-seasons-col" id="pe-seasons-col">
+          <div class="pe-col-label">Temporadas</div>
+          <div class="pe-seasons scrollable" id="pe-seasons"></div>
+        </div>
+        <div class="pe-episodes-col">
+          <div class="pe-col-label" id="pe-season-label">Episodios</div>
+          <div class="pe-episodes scrollable" id="pe-episodes"></div>
+        </div>
+      </div>
+      <div class="pe-hint">
+        <span class="pe-key">OK</span><span class="pe-hint-text">Reproducir</span>
+        <span class="pe-key">BACK</span><span class="pe-hint-text">Volver</span>
+      </div>
+    </div>
+
+    <!-- VOD In-Player Bottom Settings (PlaySettingView)
+         Mirrors com.module.playsetting.view.PlaySettingView: one vertical
+         list of rows, each row = title + horizontal grid of 306x72 pills.
+         Rows are hidden when the portal has no data for them. -->
+    <div class="player-playsetting-view" id="player-playsetting-view">
+      <div class="psv-header">
+        <div class="psv-header-info">
+          <div class="psv-header-title" id="psv-header-title"></div>
+          <div class="psv-header-sub" id="psv-header-sub"></div>
+        </div>
+      </div>
+      <div class="psv-scroll scrollable" id="psv-scroll">
+        <!-- Chapter picker (series only; JS hides it for movies). -->
+        <div class="psv-row" id="psv-sec-selection">
+          <div class="psv-title">CAPÃTULOS</div>
+          <div id="psv-episodes-row"></div>
+        </div>
+
+        <!-- Two rows only: playback mode + audio, then screen format. -->
+        <div class="psv-row" id="psv-sec-player">
+          <div class="psv-title">REPRODUCCIÃ“N</div>
+          <div class="psv-grid scrollable" id="psv-player-row">
+            <button class="psv-btn focusable" id="psv-btn-p2">Normal</button>
+            <button class="psv-btn focusable" id="psv-btn-p1">Modo Fluido</button>
+            <button class="psv-btn focusable psv-btn-config" id="psv-btn-config">Audio y subtÃ­tulos</button>
+          </div>
+          <div class="psv-mode-help">Modo Fluido corrige pelÃ­culas con tirones. Puede tardar un poco mÃ¡s en iniciar.</div>
+        </div>
+
+        <div class="psv-row" id="psv-sec-aspect">
+          <div class="psv-title">PANTALLA</div>
+          <div class="psv-grid scrollable" id="psv-aspect-row">
+            <button class="psv-btn focusable" data-aspect="cover">Pantalla completa</button>
+            <button class="psv-btn focusable" data-aspect="contain">Normal</button>
+            <button class="psv-btn focusable" data-aspect="16-9">16:9</button>
+            <button class="psv-btn focusable" data-aspect="4-3">4:3</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Live column picker (CategorÃ­as de TV). Kept outside the player screen
+       so it can be opened from the live home screen or from inside the player. -->
+  <div class="player-categories" id="player-categories">
+    <div class="pcat-head">
+      <div class="pcat-title">CategorÃ­as de TV</div>
+      <div class="pcat-sub" id="pcat-sub"></div>
+      <div class="pcat-close focusable" id="pcat-close">â€¹ Volver</div>
+    </div>
+    <div class="pcat-grid scrollable" id="pcat-grid"></div>
+  </div>
+
+  <!-- Modal Dialog: Ajuste de reproducir (SelectSubTitleAndAudioDialog).
+       Kept outside the player screen so the detail "Idioma" button can open
+       the same dialog over the details page, as the real app does. -->
+  <div class="dialog-playsettings-overlay" id="dialog-playsettings">
+      <div class="dialog-playsettings-box">
+        <div class="dps-header">Ajuste de reproducir</div>
+        <div class="dps-body scrollable">
+          <!-- Audio Row -->
+          <div class="dps-row" id="dps-row-audio">
+            <div class="dps-label">Audio</div>
+            <div class="dps-options scrollable" id="dps-audio-options"></div>
+          </div>
+          <!-- Calidad de vÃ­deo -->
+          <div class="dps-row" id="dps-row-quality">
+            <div class="dps-label">Calidad</div>
+            <div class="dps-options" id="dps-quality-options"></div>
+          </div>
+          <!-- SubtÃ­tulo Switch -->
+          <div class="dps-row" id="dps-row-switch">
+            <div class="dps-label">SubtÃ­tulo</div>
+            <div class="dps-switch focusable" id="dps-sub-switch">
+              <span class="dps-switch-dot"></span>
+              <span class="dps-switch-text">OFF</span>
+            </div>
+          </div>
+          <!-- Subtitle Languages (visible when switch ON) -->
+          <div class="dps-row dps-sub-subrow" id="dps-row-lang">
+            <div class="dps-label">Idioma</div>
+            <div class="dps-options scrollable" id="dps-lang-options"></div>
+          </div>
+          <!-- Subtitle Size -->
+          <div class="dps-row dps-sub-subrow" id="dps-row-size">
+            <div class="dps-label">TamaÃ±o</div>
+            <div class="dps-options" id="dps-size-options">
+              <button class="dps-btn focusable is-selected" data-size="normal">Normal</button>
+              <button class="dps-btn focusable" data-size="big">Grande</button>
+              <button class="dps-btn focusable" data-size="huge">Muy grande</button>
+              <button class="dps-btn focusable" data-size="small">PequeÃ±o</button>
+            </div>
+          </div>
+          <!-- Subtitle Color Style -->
+          <div class="dps-row dps-sub-subrow" id="dps-row-style">
+            <div class="dps-label">Color</div>
+            <div class="dps-options" id="dps-style-options">
+              <button class="dps-btn focusable is-selected" data-style="white"><span class="dps-color-preview white">Aa</span></button>
+              <button class="dps-btn focusable" data-style="yellow"><span class="dps-color-preview yellow">Aa</span></button>
+              <button class="dps-btn focusable" data-style="cyan"><span class="dps-color-preview cyan">Aa</span></button>
+              <button class="dps-btn focusable" data-style="lime"><span class="dps-color-preview lime">Aa</span></button>
+            </div>
+          </div>
+          <!-- Subtitle Background -->
+          <div class="dps-row dps-sub-subrow" id="dps-row-bg">
+            <div class="dps-label">Fondo</div>
+            <div class="dps-options" id="dps-bg-options">
+              <button class="dps-btn focusable is-selected" data-bg="outline">Contorno</button>
+              <button class="dps-btn focusable" data-bg="none">Sin fondo</button>
+              <button class="dps-btn focusable" data-bg="box">Caja negra</button>
+            </div>
+          </div>
+        </div>
+        <div class="dps-footer">
+          <button class="dps-exit-btn focusable" id="dps-btn-exit">Salida</button>
+        </div>
+      </div>
+    </div>
+
+  <!-- Modal Dialog: Actualizacion de la App (OTA) -->
+  <div class="dialog-update-overlay" id="dialog-update">
+    <div class="dialog-update-box">
+      <div class="du-header">
+        <div class="du-badge">ACTUALIZACIÃ“N DISPONIBLE</div>
+        <div class="du-title" id="du-title">Nueva versiÃ³n disponible</div>
+        <div class="du-subtitle" id="du-version-subtitle">VersiÃ³n 2.2.45</div>
+      </div>
+      <div class="du-body">
+        <div class="du-section-title">Novedades y mejoras:</div>
+        <div class="du-changelog scrollable" id="du-changelog"></div>
+        <div class="du-status" id="du-status-container" style="display:none;">
+          <div class="du-progress-bar-bg">
+            <div class="du-progress-bar-fill" id="du-progress-bar" style="width: 0%;"></div>
+          </div>
+          <div class="du-status-text" id="du-status-text">Descargando...</div>
+          <div class="du-status-subtext" id="du-status-subtext">Por favor no apagues la TV ni salgas de la aplicaciÃ³n.</div>
+        </div>
+      </div>
+      <div class="du-footer" id="du-footer-actions">
+        <button class="du-btn du-btn-primary focusable" id="du-btn-update">Actualizar ahora</button>
+        <button class="du-btn du-btn-secondary focusable" id="du-btn-later">MÃ¡s tarde</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Dialog: Administrador de Addons y Listas M3U -->
+  <div class="dialog-addons-overlay" id="dialog-addons">
+    <div class="dialog-addons-box">
+      <div class="da-header">
+        <div class="da-title">Addons y Listas de TV (M3U)</div>
+        <div class="da-subtitle">Extiende el catÃ¡logo de canales en vivo con listas IPTV externas (como en Kino APK)</div>
+      </div>
+      <div class="da-body scrollable">
+        <div class="da-section-title" style="margin-top: 4px !important;">Agregar Lista Personalizada (URL M3U / M3U8)</div>
+        <div class="da-custom-row">
+          <input type="url" id="da-custom-url" class="da-input focusable" autocomplete="off" spellcheck="false" placeholder="Pega o escribe la URL M3U / M3U8" />
+          <button class="da-btn da-btn-write focusable" id="da-btn-write-url">Escribir URL</button>
+          <button class="da-btn da-btn-add focusable" id="da-btn-add-custom">+ Agregar</button>
+        </div>
+
+        <div class="da-section-title">Listas Recomendadas (1-Clic para Instalar)</div>
+        <div class="da-presets" id="da-presets-list"></div>
+
+        <div class="da-section-title">Addons y Listas Instaladas</div>
+        <div class="da-installed" id="da-installed-list"></div>
+      </div>
+      <div class="da-footer">
+        <button class="da-exit-btn focusable" id="da-btn-exit">Cerrar / Volver</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Dialog: Teclado Virtual para URLs de Addons y Listas M3U -->
+  <div class="dialog-addons-overlay dialog-url-kb-overlay" id="dialog-url-kb" style="z-index: 1500 !important;">
+    <div class="dialog-url-kb-box">
+      <div class="url-kb-header">
+        <div class="url-kb-title">Escribir URL de Lista M3U / Addon</div>
+        <div class="url-kb-subtitle">Navega con las flechas del control y pulsa OK para escribir la URL</div>
+      </div>
+      <div class="url-kb-preview-bar">
+        <div class="url-kb-input-wrap">
+          <input type="text" id="url-kb-input" class="url-kb-input" readonly placeholder="https://" spellcheck="false" autocomplete="off" />
+        </div>
+        <div class="url-kb-actions">
+          <button class="url-kb-act-btn focusable" id="url-kb-btn-backspace" title="Borrar carÃ¡cter">Borrar</button>
+          <button class="url-kb-act-btn focusable" id="url-kb-btn-clear" title="Limpiar todo">Limpiar</button>
+          <button class="url-kb-act-btn url-kb-save-btn focusable" id="url-kb-btn-save">Listo</button>
+          <button class="url-kb-act-btn url-kb-cancel-btn focusable" id="url-kb-btn-cancel">Cancelar</button>
+        </div>
+      </div>
+      <div class="url-kb-grid" id="url-kb-grid"></div>
+    </div>
+  </div>
+
+</div>
+<!-- PC compatibility + native streaming adapters -->
+<script src="js/desktop-compat.js"></script>
+<script src="vendor/shaka-player.compiled.js"></script>
+<script src="vendor/hls.min.js"></script>
+<script src="vendor/mpegts.js"></script>
+<script src="js/desktop-media.js?v=3.1.103-shaka1"></script>
+<script src="js/desktop-video-intercept.js"></script>
+<script src="js/desktop-controls.js?v=3.1.103-shaka1"></script>
+<script src="js/google-player.js?v=2"></script>
+<script src="js/multi-server-pages.js?v=1"></script>
+<script src="js/touch-and-back.js?v=1"></script>
+<script src="js/onboarding-tutorial.js?v=1"></script>
+<script src="data/portal.js"></script>
+<script src="data/catalog.js"></script>
+<script src="config/api.js"></script>
+<script src="js/catalog-poster-fallback.js?v=3.1.101"></script>
+<script src="js/xuper-catalog-bridge.js?v=3.1.102-live1"></script>
+<script src="js/keyboard-nav.js?v=1"></script>
+</body>
+</html>

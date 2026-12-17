@@ -1,0 +1,1175 @@
+/* ============================================================================
+   Super TV — Gold Premium Edition (Luxury Obsidian & Brushed Champagne Gold)
+   Pure CSS layer: zero impact on playback engine, no blur box over video.
+   ============================================================================ */
+
+:root {
+  --gold-bg-top: #2b2110;
+  --gold-bg-mid: #13100b;
+  --gold-bg-deep: #070605;
+  --gold-surface: rgba(24, 20, 14, 0.80);
+  --gold-surface-hover: rgba(42, 34, 20, 0.92);
+  --gold-border: rgba(245, 208, 118, 0.22);
+  --gold-border-strong: rgba(247, 215, 126, 0.92);
+  --gold-light: #fae19a;
+  --gold-mid: #d9a438;
+  --gold-deep: #9c6a14;
+  --gold-glow: rgba(217, 164, 56, 0.46);
+  --gold-text: #faf6ec;
+  --gold-muted: #c2b49a;
+}
+
+/* --- Global Canvas & Typography ------------------------------------------ */
+html,
+body {
+  background: var(--gold-bg-deep) !important;
+  color: var(--gold-text) !important;
+  font-family: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif !important;
+  -webkit-font-smoothing: antialiased;
+}
+
+#screen-welcome,
+#screen-home,
+#screen-detail,
+#screen-search,
+#screen-section,
+#screen-settings {
+  background: radial-gradient(ellipse 118% 82% at 50% -14%, var(--gold-bg-top) 0%, var(--gold-bg-mid) 46%, var(--gold-bg-deep) 100%) !important;
+}
+
+/* --- Welcome Screen ------------------------------------------------------ */
+#screen-welcome .welcome-name {
+  background: linear-gradient(135deg, #fff3cc 0%, #f5cf6e 50%, #c88f24 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  letter-spacing: 2px !important;
+  filter: drop-shadow(0 6px 26px rgba(217, 164, 56, 0.45));
+}
+#screen-welcome .welcome-loader-fill {
+  background: linear-gradient(90deg, #a67114 0%, #f7d77e 55%, #fff2c6 100%) !important;
+  box-shadow: 0 0 18px rgba(245, 208, 118, 0.85) !important;
+}
+
+/* --- Sidebar & Navigation Tabs (Obsidian Gold Glass) --------------------- */
+.home-sidebar-bg {
+  background: linear-gradient(90deg, rgba(8, 7, 5, 0.95) 0%, rgba(18, 14, 9, 0.84) 72%, rgba(18, 14, 9, 0) 100%) !important;
+  backdrop-filter: blur(18px) !important;
+  -webkit-backdrop-filter: blur(18px) !important;
+}
+.home-tabs .tab-item {
+  border-radius: 12px !important;
+  transition: background 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease !important;
+}
+.home-tabs .tab-item:hover,
+.home-tabs .tab-item.is-focused {
+  background: rgba(245, 208, 118, 0.12) !important;
+  box-shadow: inset 0 0 0 1.5px rgba(245, 208, 118, 0.72), 0 8px 24px rgba(0, 0, 0, 0.45) !important;
+}
+.home-tabs .tab-item.is-active .tab-pill,
+.home-tabs .tab-item.is-current .tab-pill {
+  background: linear-gradient(180deg, #fff0bd, #d9a438) !important;
+  box-shadow: 0 0 14px rgba(245, 208, 118, 0.85) !important;
+}
+.home-port-credit {
+  color: rgba(250, 246, 236, 0.88) !important;
+  letter-spacing: 0.7px !important;
+}
+.home-port-credit span {
+  background: linear-gradient(135deg, #f7d77e 0%, #c88f24 100%) !important;
+  color: #120d05 !important;
+  border-radius: 6px !important;
+  padding: 2px 8px !important;
+  font-weight: 800 !important;
+}
+
+/* --- Fast Poster Loading + Modern 3D Gold Sheen Hover -------------------- */
+@keyframes goldPosterShimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.poster {
+  position: relative;
+  border-radius: 14px !important;
+  overflow: hidden !important;
+  background: linear-gradient(110deg, #15120d 25%, #241d12 50%, #15120d 75%) !important;
+  background-size: 200% 100% !important;
+  animation: goldPosterShimmer 1.8s ease-in-out infinite;
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.58) !important;
+  will-change: transform, box-shadow;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease !important;
+}
+.poster.is-loaded {
+  animation: none !important;
+  background: #120f0b !important;
+}
+.poster .p-img {
+  border-radius: 14px !important;
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), filter 0.28s ease !important;
+}
+/* Metallic diagonal light sweep on hover */
+.poster::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  background: linear-gradient(120deg, transparent 22%, rgba(255, 236, 179, 0.28) 48%, transparent 72%);
+  transform: translateX(-135%);
+  transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.poster:hover::before,
+.poster.is-focused::before {
+  transform: translateX(135%);
+}
+.poster:hover,
+.poster.is-focused {
+  transform: translateY(-7px) scale(1.07) !important;
+  box-shadow:
+    0 24px 48px rgba(0, 0, 0, 0.84),
+    0 0 0 2.5px var(--gold-border-strong),
+    0 0 28px var(--gold-glow) !important;
+  z-index: 50 !important;
+}
+.poster:hover .p-img,
+.poster.is-focused .p-img {
+  transform: scale(1.045) !important;
+  filter: brightness(1.07) contrast(1.03) !important;
+}
+.poster.is-focused::after {
+  border-color: var(--gold-border-strong) !important;
+  border-radius: 14px !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 240, 190, 0.55) !important;
+}
+.poster .p-shade {
+  background: linear-gradient(to top, rgba(8, 6, 4, 0.95) 0%, rgba(12, 9, 5, 0.45) 55%, transparent 100%) !important;
+}
+.poster .p-title {
+  font-weight: 700 !important;
+  letter-spacing: 0.25px !important;
+  color: #fffaf0 !important;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.92) !important;
+}
+.poster .p-score {
+  background: rgba(14, 11, 6, 0.84) !important;
+  backdrop-filter: blur(8px) !important;
+  border: 1px solid rgba(245, 208, 118, 0.45) !important;
+  border-radius: 8px !important;
+  color: #fae19a !important;
+  font-weight: 800 !important;
+}
+
+/* --- Universal Gold Focus Language --------------------------------------- */
+.settings-item.is-focused,
+.pb-opt.is-focused,
+.dps-btn.is-focused,
+.psv-btn.is-focused,
+.da-btn.is-focused,
+.da-exit-btn.is-focused,
+.dps-exit-btn.is-focused,
+.dps-switch.is-focused,
+.sp-switch.is-focused,
+.subs-pill.is-focused,
+.detail-buttons .focusable.is-focused,
+.detail-buttons button:hover {
+  box-shadow: 0 0 0 2.5px var(--gold-border-strong), 0 0 22px var(--gold-glow) !important;
+}
+
+.subs-pill.is-checked,
+.pb-opt.is-checked,
+.dps-btn.is-checked,
+.settings-item.is-active {
+  background: linear-gradient(135deg, #f7d77e 0%, #c88f24 100%) !important;
+  border-color: rgba(255, 242, 198, 0.7) !important;
+  color: #120d05 !important;
+  font-weight: 700 !important;
+}
+
+/* --- Modern Premium Detail Buttons --------------------------------------- */
+.detail-buttons .focusable,
+.detail-buttons button {
+  border-radius: 12px !important;
+  background: var(--gold-surface) !important;
+  border: 1px solid var(--gold-border) !important;
+  backdrop-filter: blur(12px) !important;
+  color: var(--gold-text) !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.2px !important;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease !important;
+}
+.detail-buttons .focusable:hover,
+.detail-buttons button:hover {
+  background: var(--gold-surface-hover) !important;
+  border-color: var(--gold-border-strong) !important;
+  transform: translateY(-2px) !important;
+}
+.detail-buttons .focusable:first-child,
+.detail-buttons button:first-child {
+  background: linear-gradient(135deg, #fae29c 0%, #d9a438 55%, #b37a16 100%) !important;
+  color: #120d05 !important;
+  font-weight: 800 !important;
+  border-color: rgba(255, 245, 205, 0.85) !important;
+  box-shadow: 0 8px 24px rgba(217, 164, 56, 0.45) !important;
+}
+.detail-buttons .focusable:first-child *,
+.detail-buttons button:first-child * {
+  color: #120d05 !important;
+}
+.detail-buttons .focusable:first-child:hover,
+.detail-buttons .focusable:first-child.is-focused,
+.detail-buttons button:first-child:hover {
+  background: linear-gradient(135deg, #ffecb3 0%, #e5b244 55%, #c5891e 100%) !important;
+  transform: translateY(-2px) scale(1.04) !important;
+  box-shadow: 0 12px 30px rgba(245, 208, 118, 0.65) !important;
+}
+
+/* --- Player Top Toolbar (Zero backdrop-filter over video for 60fps Fullscreen) --- */
+.desktop-tool-button {
+  background: rgba(14, 11, 7, 0.88) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 1px solid rgba(245, 208, 118, 0.28) !important;
+  border-radius: 999px !important;
+  padding: 9px 16px !important;
+  color: #faf6ec !important;
+  font-weight: 600 !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.46) !important;
+  transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease !important;
+}
+.desktop-tool-button:hover,
+.desktop-tool-button.is-focused,
+.desktop-tool-button:focus-visible {
+  background: linear-gradient(135deg, #f7d77e 0%, #c88f24 100%) !important;
+  color: #120d05 !important;
+  border-color: #fff3cc !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 8px 24px rgba(217, 164, 56, 0.55) !important;
+}
+
+/* --- Player Bottom HUD & Gold Seekbar (Clean Gradient, NO Blur Box) ------ */
+#player-vod-infobar,
+.vod-infobar {
+  background: linear-gradient(to top, rgba(7, 6, 4, 0.94) 0%, rgba(12, 10, 6, 0.56) 46%, rgba(12, 10, 6, 0) 100%) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+#vod-seekbar,
+.vod-seekbar {
+  height: 7px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 245, 220, 0.18) !important;
+  transition: height 0.14s ease !important;
+}
+#vod-seekbar:hover,
+#vod-seekbar.is-scrubbing {
+  height: 10px !important;
+}
+#vod-seek-buffered,
+.vod-seek-buffered {
+  background: rgba(245, 208, 118, 0.30) !important;
+  border-radius: 999px !important;
+}
+#vod-seek-progress,
+.vod-seek-progress {
+  background: linear-gradient(90deg, #b37a16 0%, #e5b244 55%, #fff0bd 100%) !important;
+  border-radius: 999px !important;
+  box-shadow: 0 0 14px rgba(245, 208, 118, 0.70) !important;
+}
+#vod-seek-thumb,
+.vod-seek-thumb {
+  background: #fff9e6 !important;
+  border: 2px solid #d9a438 !important;
+  box-shadow: 0 0 14px rgba(245, 208, 118, 0.95) !important;
+}
+#dpb-hover-time,
+.dpb-hover-time {
+  background: rgba(16, 13, 8, 0.94) !important;
+  border: 1px solid rgba(245, 208, 118, 0.65) !important;
+  border-radius: 8px !important;
+  color: #fae19a !important;
+  font-weight: 700 !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6) !important;
+}
+
+/* --- Modern Player Control Buttons --------------------------------------- */
+.dpb-btn {
+  background: rgba(245, 208, 118, 0.08) !important;
+  border: 1px solid rgba(245, 208, 118, 0.22) !important;
+  border-radius: 999px !important;
+  color: #faf6ec !important;
+  font-weight: 600 !important;
+  transition: background 0.16s ease, border-color 0.16s ease, transform 0.14s ease, color 0.16s ease !important;
+}
+.dpb-btn:hover {
+  background: rgba(217, 164, 56, 0.28) !important;
+  border-color: rgba(247, 215, 126, 0.85) !important;
+  transform: translateY(-1px) !important;
+}
+.dpb-btn.dpb-play {
+  background: linear-gradient(135deg, #fae29c 0%, #d9a438 55%, #b37a16 100%) !important;
+  color: #120d05 !important;
+  font-weight: 900 !important;
+  border-color: rgba(255, 245, 205, 0.85) !important;
+  box-shadow: 0 4px 18px rgba(217, 164, 56, 0.55) !important;
+}
+.dpb-btn.dpb-play:hover {
+  filter: brightness(1.1) !important;
+  box-shadow: 0 6px 24px rgba(245, 208, 118, 0.78) !important;
+}
+.dpb-btn.dpb-subs.is-on {
+  background: rgba(217, 164, 56, 0.28) !important;
+  border-color: #f5d076 !important;
+  color: #fff3cc !important;
+}
+.dpb-vol {
+  accent-color: #e5b244 !important;
+}
+.dpb-speed-menu {
+  background: rgba(16, 13, 8, 0.96) !important;
+  backdrop-filter: blur(16px) !important;
+  border: 1px solid rgba(245, 208, 118, 0.26) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72) !important;
+}
+.dpb-speed-opt.is-active,
+.dpb-speed-opt:hover {
+  background: linear-gradient(135deg, #f7d77e, #c88f24) !important;
+  color: #120d05 !important;
+  font-weight: 700 !important;
+}
+
+/* --- Mode Hint Banner & Cast Modal --------------------------------------- */
+.player-mode-hint {
+  background: rgba(14, 11, 7, 0.92) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 1px solid rgba(245, 208, 118, 0.48) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.62) !important;
+}
+.player-mode-hint .pmh-title {
+  color: #fae19a !important;
+}
+.desktop-cast-panel {
+  background: linear-gradient(155deg, #211a0e 0%, #0d0a06 100%) !important;
+  border: 1px solid rgba(245, 208, 118, 0.24) !important;
+  box-shadow: 0 28px 90px rgba(0, 0, 0, 0.8), 0 0 40px rgba(217, 164, 56, 0.2) !important;
+}
+.desktop-cast-kicker {
+  color: #f5d076 !important;
+}
+.desktop-cast-device-action,
+.desktop-cast-close:hover {
+  background: linear-gradient(135deg, #f7d77e, #c88f24) !important;
+  color: #120d05 !important;
+  font-weight: 700 !important;
+}
+.desktop-cast-device:hover,
+.desktop-cast-device.is-focused {
+  background: rgba(217, 164, 56, 0.24) !important;
+  border-color: rgba(245, 208, 118, 0.85) !important;
+}
+
+/* --- Subtle Gold Scrollbars ---------------------------------------------- */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(255, 245, 220, 0.03);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(217, 164, 56, 0.36);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(245, 208, 118, 0.78);
+}
+
+/* --- Videoteca & Radio Additive Modal (Gold Premium) --------------------- */
+.dvr-open-btn {
+  position: absolute;
+  top: 22px;
+  right: 28px;
+  z-index: 6000;
+  padding: 10px 20px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 242, 198, 0.65);
+  background: linear-gradient(135deg, #fae29c 0%, #d9a438 55%, #b37a16 100%);
+  color: #120d05;
+  font: 800 14px/1.2 "Segoe UI Variable", "Segoe UI", sans-serif;
+  box-shadow: 0 8px 24px rgba(217, 164, 56, 0.45);
+  cursor: pointer;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease;
+}
+.dvr-open-btn:hover {
+  transform: translateY(-2px) scale(1.04);
+  box-shadow: 0 12px 30px rgba(245, 208, 118, 0.72);
+}
+.dvr-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 15000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(6, 5, 3, 0.84);
+  backdrop-filter: blur(12px);
+}
+.dvr-overlay.is-open { display: flex; }
+.dvr-panel {
+  width: min(1140px, 94vw);
+  height: min(820px, 88vh);
+  display: flex;
+  flex-direction: column;
+  border-radius: 20px;
+  border: 1px solid rgba(245, 208, 118, 0.25);
+  background: linear-gradient(160deg, #211a0e 0%, #0d0a06 100%);
+  box-shadow: 0 28px 90px rgba(0, 0, 0, 0.86);
+  overflow: hidden;
+  color: #faf6ec;
+}
+.dvr-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 22px;
+  border-bottom: 1px solid rgba(245, 208, 118, 0.14);
+}
+.dvr-tabs { display: flex; gap: 10px; }
+.dvr-tab {
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(245, 208, 118, 0.22);
+  background: rgba(255, 255, 255, 0.05);
+  color: #dfd3ba;
+  font: 700 14px/1.2 "Segoe UI", sans-serif;
+  cursor: pointer;
+}
+.dvr-tab.is-active {
+  background: linear-gradient(135deg, #f7d77e, #c88f24);
+  color: #120d05;
+  border-color: rgba(255, 245, 205, 0.7);
+}
+.dvr-close {
+  width: 38px; height: 38px; border-radius: 50%;
+  border: 1px solid rgba(245, 208, 118, 0.26);
+  background: rgba(255, 255, 255, 0.06);
+  color: #faf6ec; font-size: 24px; cursor: pointer;
+}
+.dvr-close:hover { background: #d9a438; color: #120d05; }
+.dvr-toolbar {
+  display: flex; gap: 10px; padding: 14px 22px 8px;
+}
+.dvr-search, .dvr-country {
+  padding: 10px 14px; border-radius: 12px;
+  border: 1px solid rgba(245, 208, 118, 0.24);
+  background: rgba(12, 10, 6, 0.88); color: #fff;
+  font: 500 14px/1.2 "Segoe UI", sans-serif;
+}
+.dvr-search { flex: 1; }
+.dvr-go {
+  padding: 10px 20px; border-radius: 999px; border: 0;
+  background: linear-gradient(135deg, #f7d77e, #c88f24);
+  color: #120d05; font: 800 14px/1.2 "Segoe UI", sans-serif; cursor: pointer;
+}
+.dvr-status {
+  padding: 4px 22px 10px; font-size: 13px; color: #c2b49a;
+}
+.dvr-body {
+  flex: 1; overflow-y: auto; padding: 8px 22px 22px;
+}
+.dvr-section { margin-bottom: 22px; }
+.dvr-section-title {
+  font: 700 18px/1.3 "Segoe UI", sans-serif; margin-bottom: 12px; color: #fae19a;
+}
+.dvr-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+  gap: 14px;
+}
+.dvr-card {
+  position: relative;
+  display: flex; flex-direction: column; text-align: left; padding: 0;
+  border-radius: 14px; overflow: hidden;
+  border: 1px solid rgba(245, 208, 118, 0.18);
+  background: rgba(18, 14, 9, 0.9); color: #faf6ec; cursor: pointer;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease;
+}
+.dvr-card:hover {
+  transform: translateY(-6px) scale(1.06);
+  box-shadow: 0 18px 34px rgba(0, 0, 0, 0.78), 0 0 0 2px #f5d076, 0 0 22px rgba(217, 164, 56, 0.45);
+}
+.dvr-poster {
+  width: 100%; height: 195px; object-fit: cover; background: #14100a;
+}
+.dvr-card-title {
+  padding: 8px 10px 2px; font: 600 13px/1.25 "Segoe UI", sans-serif;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.dvr-card-meta { padding: 0 10px 9px; font-size: 11px; color: #c2b49a; }
+.dvr-radio-list {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px;
+}
+.dvr-radio-item {
+  display: flex; flex-direction: column; gap: 4px; text-align: left;
+  padding: 12px 14px; border-radius: 12px;
+  border: 1px solid rgba(245, 208, 118, 0.16);
+  background: rgba(255, 255, 255, 0.04); color: #faf6ec; cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+}
+.dvr-radio-item:hover {
+  background: rgba(217, 164, 56, 0.22); border-color: #f5d076; transform: translateY(-1px);
+}
+.dvr-radio-name { font: 700 14px/1.3 "Segoe UI", sans-serif; }
+.dvr-radio-tags { font-size: 12px; color: #c2b49a; }
+.dvr-radio-bar {
+  position: fixed; right: 24px; bottom: 20px; z-index: 14000;
+  display: none; align-items: center; gap: 10px;
+  padding: 10px 14px; border-radius: 999px;
+  background: rgba(16, 13, 8, 0.96); border: 1px solid rgba(245, 208, 118, 0.65);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.68); color: #faf6ec;
+  font: 600 13px/1.2 "Segoe UI", sans-serif;
+}
+.dvr-radio-bar.is-open { display: flex; }
+.dvr-radio-dot { color: #f5d076; }
+.dvr-radio-btn {
+  border: 0; border-radius: 50%; width: 28px; height: 28px;
+  background: rgba(245, 208, 118, 0.16); color: #fae19a; cursor: pointer;
+}
+.dvr-radio-btn:hover { background: #d9a438; color: #120d05; }
+.dvr-iptv-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+  gap: 10px;
+}
+.dvr-iptv-card {
+  display: flex; align-items: center; gap: 12px; text-align: left;
+  padding: 10px 12px; border-radius: 12px;
+  border: 1px solid rgba(245, 208, 118, 0.16);
+  background: rgba(255, 255, 255, 0.04); color: #faf6ec; cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+}
+.dvr-iptv-card:hover {
+  background: rgba(217, 164, 56, 0.22); border-color: #f5d076; transform: translateY(-2px);
+}
+.dvr-iptv-logo-wrap {
+  width: 48px; height: 38px; flex: 0 0 48px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 8px; background: rgba(0, 0, 0, 0.45); overflow: hidden;
+}
+.dvr-iptv-logo {
+  max-width: 44px; max-height: 34px; object-fit: contain;
+}
+.dvr-iptv-logo-fallback { font-size: 20px; line-height: 1; }
+.dvr-iptv-info { min-width: 0; flex: 1; }
+.dvr-iptv-name {
+  font: 700 13.5px/1.25 "Segoe UI", sans-serif;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.dvr-iptv-meta {
+  font-size: 11.5px; color: #c2b49a; margin-top: 2px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.dvr-iptv-more {
+  display: block; margin: 16px auto 6px; padding: 10px 24px; border-radius: 999px;
+  border: 1px solid rgba(245, 208, 118, 0.4);
+  background: rgba(217, 164, 56, 0.16); color: #fae19a;
+  font: 700 13.5px/1.2 "Segoe UI", sans-serif; cursor: pointer;
+}
+.dvr-iptv-more:hover { background: #d9a438; color: #120d05; }
+.dvr-xtream-cfg {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  padding: 6px 22px 10px;
+  border-bottom: 1px solid rgba(245, 208, 118, 0.14);
+}
+.dvr-xtream-cfg .dvr-search { min-width: 140px; }
+#player-infobar:empty { display: none !important; }
+
+/* ============================================================================
+   FULL STRUCTURAL LAYOUT REDESIGN (Matches Luxury Gold / Sapphire / Titanium Mockup)
+   ============================================================================ */
+
+/* Hide old full-height black fade and floating center credit */
+.home-sidebar-bg {
+  display: none !important;
+}
+.home-port-credit {
+  display: none !important;
+}
+
+/* 1. Floating Rounded Glass Sidebar Card (ALWAYS EXPANDED WITH TEXT LABELS) */
+.home-tabs,
+.home-tabs.is-collapsed {
+  position: absolute !important;
+  left: 28px !important;
+  top: 28px !important;
+  bottom: 28px !important;
+  width: 296px !important;
+  height: auto !important;
+  padding: 24px 18px !important;
+  box-sizing: border-box !important;
+  border-radius: 26px !important;
+  background: linear-gradient(180deg, rgba(32, 25, 14, 0.92) 0%, rgba(12, 10, 7, 0.97) 100%) !important;
+  border: 1.5px solid var(--gold-border) !important;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 245, 215, 0.14) !important;
+  backdrop-filter: blur(22px) !important;
+  -webkit-backdrop-filter: blur(22px) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  overflow-y: auto !important;
+  z-index: 500 !important;
+}
+body.theme-sapphire .home-tabs,
+body.theme-sapphire .home-tabs.is-collapsed {
+  background: linear-gradient(180deg, rgba(20, 32, 62, 0.92) 0%, rgba(8, 13, 28, 0.97) 100%) !important;
+}
+body.theme-titanium .home-tabs,
+body.theme-titanium .home-tabs.is-collapsed {
+  background: linear-gradient(180deg, rgba(32, 35, 42, 0.90) 0%, rgba(14, 16, 20, 0.97) 100%) !important;
+}
+
+/* Brand logo inside top of floating sidebar card */
+.home-tabs::before {
+  content: "★  SUPER TV";
+  display: block;
+  padding: 6px 14px 18px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--gold-border);
+  font: 800 26px/1.2 "Segoe UI Variable", "Segoe UI", sans-serif;
+  letter-spacing: 1.6px;
+  color: var(--gold-light);
+  text-shadow: 0 4px 18px var(--gold-glow);
+}
+.home-tabs .tabs-group-label,
+.home-tabs .tab-group-title,
+.home-tabs .tabs-section-label {
+  padding: 10px 14px 4px !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  letter-spacing: 1.4px !important;
+  text-transform: uppercase !important;
+  color: var(--gold-muted) !important;
+  opacity: 0.78 !important;
+}
+
+/* Full-width horizontal pill items with ALWAYS-VISIBLE text labels */
+.home-tabs .tab-item,
+.home-tabs.is-collapsed .tab-item {
+  position: relative !important;
+  left: auto !important;
+  top: auto !important;
+  width: 100% !important;
+  min-height: 60px !important;
+  height: 60px !important;
+  margin: 0 !important;
+  padding: 0 18px !important;
+  box-sizing: border-box !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 16px !important;
+  border-radius: 16px !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  transition: background 0.18s ease, transform 0.16s ease, box-shadow 0.18s ease !important;
+}
+.home-tabs .tab-item .tab-pill,
+.home-tabs.is-collapsed .tab-item .tab-pill {
+  display: none !important;
+}
+.home-tabs .tab-item .tab-icon,
+.home-tabs.is-collapsed .tab-item .tab-icon {
+  position: static !important;
+  left: auto !important;
+  top: auto !important;
+  width: 28px !important;
+  height: 28px !important;
+  flex: 0 0 28px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: var(--gold-muted) !important;
+}
+.home-tabs .tab-item .tab-icon svg {
+  width: 26px !important;
+  height: 26px !important;
+  display: block !important;
+}
+.home-tabs .tab-item .tab-title,
+.home-tabs.is-collapsed .tab-item .tab-title {
+  position: static !important;
+  left: auto !important;
+  top: auto !important;
+  width: auto !important;
+  height: auto !important;
+  display: block !important;
+  font-size: 22px !important;
+  line-height: 1.2 !important;
+  font-weight: 600 !important;
+  color: rgba(250, 246, 236, 0.82) !important;
+}
+.home-tabs .tab-item:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-color: var(--gold-border) !important;
+}
+.home-tabs .tab-item.is-selected,
+.home-tabs .tab-item.is-focused {
+  background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold-mid) 60%, var(--gold-deep) 100%) !important;
+  border-color: var(--gold-border-strong) !important;
+  box-shadow: 0 10px 26px var(--gold-glow) !important;
+}
+.home-tabs .tab-item.is-selected .tab-title,
+.home-tabs .tab-item.is-focused .tab-title,
+.home-tabs .tab-item.is-selected .tab-icon,
+.home-tabs .tab-item.is-focused .tab-icon {
+  color: #120d05 !important;
+  font-weight: 800 !important;
+}
+body.theme-sapphire .home-tabs .tab-item.is-selected .tab-title,
+body.theme-sapphire .home-tabs .tab-item.is-focused .tab-title,
+body.theme-sapphire .home-tabs .tab-item.is-selected .tab-icon,
+body.theme-sapphire .home-tabs .tab-item.is-focused .tab-icon {
+  color: #ffffff !important;
+}
+
+/* 2. Proportionally Fit Full 1920px Content Stage Beside Floating Sidebar (Zero Clipping / Zero Overlap) */
+.home-pages {
+  left: 336px !important;
+  top: 102px !important;
+  width: 1920px !important;
+  height: 1190px !important;
+  transform: scale(0.812) !important;
+  transform-origin: top left !important;
+  overflow: hidden !important;
+}
+.home-page {
+  width: 1920px !important;
+  height: 1190px !important;
+  padding-right: 0 !important;
+  background: transparent !important;
+  box-sizing: border-box !important;
+}
+#screen-home .home-page,
+#screen-home .home-pages {
+  background: transparent !important;
+}
+
+/* 3. Top Controls Cleanly Aligned with the Right Content Stage */
+.dvr-theme-wrap {
+  position: absolute;
+  top: 26px;
+  left: 356px;
+  right: auto;
+  z-index: 6050;
+}
+.dvr-open-btn {
+  position: absolute;
+  top: 26px;
+  left: 560px;
+  right: auto;
+  z-index: 6000;
+  padding: 11px 20px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 242, 198, 0.65);
+  background: linear-gradient(135deg, #fae29c 0%, #d9a438 55%, #b37a16 100%);
+  color: #120d05;
+  font: 800 14px/1.2 "Segoe UI Variable", "Segoe UI", sans-serif;
+  box-shadow: 0 8px 24px rgba(217, 164, 56, 0.45);
+  cursor: pointer;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease;
+}
+.dvr-theme-menu {
+  left: 0;
+  right: auto;
+}
+
+/* 4. Unified Luxury Bento Hero + All Sections (Películas, Series, Anime, Kids, Novelas) */
+.bento {
+  border-radius: 20px !important;
+  overflow: hidden !important;
+  background: #120f0b !important;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65) !important;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease !important;
+}
+.bento img {
+  border-radius: 20px !important;
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), filter 0.28s ease !important;
+}
+.bento::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background: linear-gradient(120deg, transparent 22%, rgba(255, 236, 179, 0.24) 48%, transparent 72%);
+  transform: translateX(-135%);
+  transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.bento:hover::before,
+.bento.is-focused::before {
+  transform: translateX(135%);
+}
+.bento:hover,
+.bento.is-focused {
+  transform: translateY(-5px) scale(1.035) !important;
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.85), 0 0 0 3px var(--gold-border-strong), 0 0 28px var(--gold-glow) !important;
+  z-index: 40 !important;
+}
+.bento.is-focused::after {
+  border: 3px solid var(--gold-border-strong) !important;
+  border-radius: 20px !important;
+}
+.bento .bento-shade {
+  opacity: 0.92 !important;
+  background: linear-gradient(to top, rgba(7, 6, 4, 0.92) 0%, rgba(7, 6, 4, 0.35) 55%, transparent 100%) !important;
+}
+.bento .bento-title {
+  opacity: 1 !important;
+  left: 20px !important;
+  bottom: 16px !important;
+  font-weight: 800 !important;
+  color: #fffaf0 !important;
+  text-shadow: 0 3px 14px rgba(0, 0, 0, 0.95) !important;
+}
+.bento .bento-badge {
+  left: 14px !important;
+  top: 14px !important;
+  border-radius: 999px !important;
+  padding: 4px 14px !important;
+  background: rgba(14, 11, 6, 0.82) !important;
+  border: 1px solid var(--gold-border) !important;
+  color: var(--gold-light) !important;
+  font-weight: 700 !important;
+  backdrop-filter: blur(8px) !important;
+}
+.bento-dot.is-active {
+  background: linear-gradient(90deg, var(--gold-light), var(--gold-mid)) !important;
+  box-shadow: 0 0 12px var(--gold-glow) !important;
+}
+
+/* Free / Anime / Series / Kids / Novelas Tiles */
+.free-tile,
+.tile-poster {
+  border-radius: 16px !important;
+  overflow: hidden !important;
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.26s ease !important;
+}
+.free-tile:hover .tile-poster,
+.free-tile.is-focused .tile-poster {
+  transform: translateY(-6px) scale(1.06) !important;
+  box-shadow: 0 22px 42px rgba(0, 0, 0, 0.82), 0 0 0 2.5px var(--gold-border-strong), 0 0 24px var(--gold-glow) !important;
+}
+
+/* Floating "Ver las 7.565 Películas →" / Catálogo Completo Button (No More Red!) */
+#desktop-catalog-fab,
+.desktop-catalog-fab {
+  background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold-mid) 60%, var(--gold-deep) 100%) !important;
+  color: #120d05 !important;
+  border: 1px solid var(--gold-border-strong) !important;
+  border-radius: 999px !important;
+  font-weight: 800 !important;
+  box-shadow: 0 10px 28px var(--gold-glow) !important;
+}
+body.theme-sapphire #desktop-catalog-fab,
+body.theme-sapphire .desktop-catalog-fab {
+  color: #ffffff !important;
+}
+
+/* Rounded Cinematic Hero, Zero Stray Red Dots/Bars/Buttons */
+.hero-card,
+.banner-slide,
+.poster {
+  border-radius: 18px !important;
+  overflow: hidden !important;
+}
+.hero-card.is-focused,
+.hero-card:hover {
+  border-color: var(--gold-border-strong) !important;
+  box-shadow: 0 0 0 3px var(--gold-border-strong), 0 18px 42px var(--gold-glow) !important;
+}
+.rail-title::before,
+.home-rail-title::before,
+.section-title::before,
+.detail-related::before,
+.pcat-title::before,
+[class*="title"]::before {
+  background: linear-gradient(180deg, var(--gold-light), var(--gold-mid)) !important;
+}
+.dcat-more-btn,
+.fcb-launch-btn,
+.custom-src-btn,
+.banner-dot.is-active,
+.hero-dot.is-active,
+.carousel-dot.is-active,
+.dot.is-active,
+[class*="dot"].is-active,
+[class*="more-btn"] {
+  background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold-mid) 65%, var(--gold-deep) 100%) !important;
+  border-color: var(--gold-border-strong) !important;
+  color: #120d05 !important;
+  font-weight: 800 !important;
+  border-radius: 999px !important;
+  box-shadow: 0 6px 20px var(--gold-glow) !important;
+}
+body.theme-sapphire .dcat-more-btn,
+body.theme-sapphire .fcb-launch-btn,
+body.theme-sapphire .custom-src-btn,
+body.theme-sapphire [class*="more-btn"] {
+  color: #ffffff !important;
+}
+
+/* Live rows, detail seasons/episodes, settings & keyboard */
+.live-row,
+.pc-row,
+.pcat-tile,
+.detail-btn,
+.detail-season-btn,
+.detail-range,
+.detail-episode {
+  background-color: var(--gold-surface) !important;
+  border-color: var(--gold-border) !important;
+  border-radius: 12px !important;
+}
+.live-row.is-selected,
+.live-row.is-focused,
+.live-row:hover,
+.pc-row.is-selected,
+.pc-row.is-focused,
+.pc-row:hover,
+.pcat-tile.is-selected,
+.pcat-tile.is-focused,
+.pcat-tile:hover,
+.detail-btn.is-focused,
+.detail-btn:hover,
+.detail-season.is-focused,
+.detail-season-btn.is-focused,
+.detail-season-btn:hover,
+.detail-range.is-focused,
+.detail-range:hover,
+.detail-episode.is-focused,
+.detail-episode:hover,
+.detail-episode.is-playing,
+#screen-settings .settings-item.is-selected,
+#screen-settings .settings-item.is-focused,
+#screen-settings .settings-item:hover,
+#screen-settings .account-action-btn:hover,
+#screen-settings .account-action-btn.is-focused,
+.kb-key.is-focused,
+.kb-key:hover,
+.kb-action.is-focused,
+.kb-action:hover,
+.kb-action.go {
+  background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold-mid) 65%, var(--gold-deep) 100%) !important;
+  border-color: var(--gold-border-strong) !important;
+  box-shadow: 0 6px 20px var(--gold-glow) !important;
+  color: #120d05 !important;
+}
+body.theme-sapphire .live-row.is-selected,
+body.theme-sapphire .live-row:hover,
+body.theme-sapphire .detail-btn.is-focused,
+body.theme-sapphire .detail-btn:hover,
+body.theme-sapphire .detail-episode.is-playing,
+body.theme-sapphire .detail-episode:hover,
+body.theme-sapphire #screen-settings .settings-item.is-selected,
+body.theme-sapphire #screen-settings .settings-item:hover {
+  color: #ffffff !important;
+}
+#screen-settings .settings-panel,
+.settings-panel.addons-panel.is-active,
+#screen-settings .settings-sidebar {
+  background-color: var(--gold-bg-deep) !important;
+}
+.dvr-theme-btn {
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--gold-border);
+  background: var(--gold-surface);
+  backdrop-filter: blur(14px);
+  color: var(--gold-text);
+  font: 700 13px/1.2 "Segoe UI Variable", "Segoe UI", sans-serif;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.dvr-theme-btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--gold-border-strong);
+  box-shadow: 0 10px 26px var(--gold-glow);
+}
+.dvr-theme-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  min-width: 220px;
+  display: none;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 16px;
+  border: 1px solid var(--gold-border);
+  background: rgba(12, 12, 16, 0.96);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.78);
+}
+.dvr-theme-menu.is-open { display: flex; }
+.dvr-theme-opt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 11px;
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.04);
+  color: #f4f4f6;
+  font: 600 13px/1.2 "Segoe UI", sans-serif;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+.dvr-theme-opt:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+.dvr-theme-opt.is-active {
+  border-color: var(--gold-border-strong);
+  background: rgba(255, 255, 255, 0.14);
+}
+.dvr-theme-swatch {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  flex: 0 0 16px;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+}
+
+/* ============================================================================
+   THEME B: ZAFIRO CINEMATOGRÁFICO (Disney+ Style) — body.theme-sapphire
+   ============================================================================ */
+body.theme-sapphire {
+  --gold-bg-top: #1c2b4f;
+  --gold-bg-mid: #0f1629;
+  --gold-bg-deep: #070b14;
+  --gold-surface: rgba(18, 28, 52, 0.80);
+  --gold-surface-hover: rgba(28, 44, 82, 0.92);
+  --gold-border: rgba(186, 224, 255, 0.22);
+  --gold-border-strong: rgba(249, 249, 249, 0.94);
+  --gold-light: #7dd3fc;
+  --gold-mid: #0072d2;
+  --gold-deep: #004e98;
+  --gold-glow: rgba(0, 148, 255, 0.48);
+  --gold-text: #f9f9f9;
+  --gold-muted: #9eb4d4;
+}
+body.theme-sapphire #screen-welcome .welcome-name {
+  background: linear-gradient(135deg, #ffffff 0%, #7dd3fc 55%, #0072d2 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+body.theme-sapphire .home-sidebar-bg {
+  background: linear-gradient(90deg, rgba(7, 11, 22, 0.95) 0%, rgba(12, 19, 38, 0.84) 72%, rgba(12, 19, 38, 0) 100%) !important;
+}
+body.theme-sapphire .home-port-credit span,
+body.theme-sapphire .detail-buttons .focusable:first-child,
+body.theme-sapphire .detail-buttons button:first-child,
+body.theme-sapphire .dpb-btn.dpb-play,
+body.theme-sapphire .dvr-open-btn,
+body.theme-sapphire .dvr-tab.is-active,
+body.theme-sapphire .dvr-go,
+body.theme-sapphire .desktop-tool-button:hover,
+body.theme-sapphire .subs-pill.is-checked,
+body.theme-sapphire .pb-opt.is-checked,
+body.theme-sapphire .dps-btn.is-checked,
+body.theme-sapphire .settings-item.is-active {
+  background: linear-gradient(135deg, #0072d2 0%, #00a8ff 100%) !important;
+  color: #ffffff !important;
+}
+body.theme-sapphire .detail-buttons .focusable:first-child *,
+body.theme-sapphire .detail-buttons button:first-child * {
+  color: #ffffff !important;
+}
+body.theme-sapphire #vod-seek-progress,
+body.theme-sapphire .vod-seek-progress,
+body.theme-sapphire #screen-welcome .welcome-loader-fill {
+  background: linear-gradient(90deg, #0072d2 0%, #00b8ff 100%) !important;
+  box-shadow: 0 0 14px rgba(0, 184, 255, 0.72) !important;
+}
+body.theme-sapphire #vod-seek-thumb,
+body.theme-sapphire .vod-seek-thumb {
+  border-color: #00b8ff !important;
+  box-shadow: 0 0 14px rgba(0, 184, 255, 0.95) !important;
+}
+body.theme-sapphire .dpb-vol { accent-color: #00a8ff !important; }
+body.theme-sapphire .poster::before {
+  background: linear-gradient(120deg, transparent 22%, rgba(186, 230, 253, 0.28) 48%, transparent 72%);
+}
+body.theme-sapphire .dvr-panel,
+body.theme-sapphire .desktop-cast-panel {
+  background: linear-gradient(160deg, #16223e 0%, #0b1122 100%) !important;
+}
+
+/* ============================================================================
+   THEME C: CRISTAL TITANIO MINIMALISTA (Apple TV+ Style) — body.theme-titanium
+   ============================================================================ */
+body.theme-titanium {
+  --gold-bg-top: #262930;
+  --gold-bg-mid: #14161a;
+  --gold-bg-deep: #090a0c;
+  --gold-surface: rgba(34, 37, 44, 0.76);
+  --gold-surface-hover: rgba(54, 58, 68, 0.90);
+  --gold-border: rgba(255, 255, 255, 0.16);
+  --gold-border-strong: rgba(255, 255, 255, 0.94);
+  --gold-light: #ffffff;
+  --gold-mid: #d4d8e1;
+  --gold-deep: #8b92a1;
+  --gold-glow: rgba(255, 255, 255, 0.28);
+  --gold-text: #f5f6f8;
+  --gold-muted: #a1a8b5;
+}
+body.theme-titanium #screen-welcome .welcome-name {
+  background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+body.theme-titanium .home-sidebar-bg {
+  background: linear-gradient(90deg, rgba(10, 11, 14, 0.94) 0%, rgba(22, 24, 29, 0.80) 72%, rgba(22, 24, 29, 0) 100%) !important;
+}
+body.theme-titanium .home-port-credit span,
+body.theme-titanium .detail-buttons .focusable:first-child,
+body.theme-titanium .detail-buttons button:first-child,
+body.theme-titanium .dpb-btn.dpb-play,
+body.theme-titanium .dvr-open-btn,
+body.theme-titanium .dvr-tab.is-active,
+body.theme-titanium .dvr-go,
+body.theme-titanium .desktop-tool-button:hover,
+body.theme-titanium .subs-pill.is-checked,
+body.theme-titanium .pb-opt.is-checked,
+body.theme-titanium .dps-btn.is-checked,
+body.theme-titanium .settings-item.is-active {
+  background: linear-gradient(135deg, #ffffff 0%, #dce1ea 100%) !important;
+  color: #0c0d10 !important;
+}
+body.theme-titanium .detail-buttons .focusable:first-child *,
+body.theme-titanium .detail-buttons button:first-child * {
+  color: #0c0d10 !important;
+}
+body.theme-titanium #vod-seek-progress,
+body.theme-titanium .vod-seek-progress,
+body.theme-titanium #screen-welcome .welcome-loader-fill {
+  background: linear-gradient(90deg, #9ca3af 0%, #f59e0b 55%, #ffffff 100%) !important;
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.55) !important;
+}
+body.theme-titanium #vod-seek-thumb,
+body.theme-titanium .vod-seek-thumb {
+  border-color: #ffffff !important;
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.9) !important;
+}
+body.theme-titanium .dpb-vol { accent-color: #f5f6f8 !important; }
+body.theme-titanium .poster::before {
+  background: linear-gradient(120deg, transparent 22%, rgba(255, 255, 255, 0.25) 48%, transparent 72%);
+}
+body.theme-titanium .dvr-panel,
+body.theme-titanium .desktop-cast-panel {
+  background: linear-gradient(160deg, #20232a 0%, #0e1014 100%) !important;
+}

@@ -1,0 +1,15 @@
+{
+  "name": "xupertv-desktop",
+  "version": "3.1.97",
+  "private": true,
+  "description": "Super TV / XuperTV port to Rust + Tauri v2",
+  "scripts": {
+    "tauri": "tauri",
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "check": "tauri info"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.9.0"
+  }
+}
