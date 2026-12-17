@@ -15,7 +15,9 @@ Rama de migración: `feat/tauri-rust` (parte de `feat/teclado`, el fork Electron
   - Proveedores Rust iniciales: **Argentina / Tigre** (lista remota con resolución de URL anidada + fallback embebido `resources/tigre-argentina.m3u`, categorías Noticias/Deportes) y **Venezuela · Free-TV** (`fb_iptv_ve_freetv` + fallback embebido).
   - El shim inyecta el `serviceUrl` real con token; la UI actual reproduce canales de TV en vivo por hls.js a través del proxy Rust.
   - Tests unitarios: `cargo test` (2 pruebas: parser M3U y reescritura HLS).
-- **Pendiente F2/F3**: relay FFmpeg (`/s`, `/t`, `/fix`, `/dur`, `/liveTs`), DNS DoH/SNI CacheFly, Magis/portal, MovieZone, TvPlus, IPTV-Org completo, Xtream/M3U/API/plugins, DLNA, Ver en mi TV, `libmpv`.
+- **F2 relay FFmpeg (parcial)**: relay Rust en `127.0.0.1:8795` con detecci?n de `ffmpeg` (`XUPER_FFMPEG_PATH`/`FFMPEG_BIN`/`ffmpeg-static`/PATH), `/fix?k=<token>&src=...&start=...` (H.264 fMP4), `/dur/<id>` y `/liveTs?src=...&copy=1` en la API (streaming MPEG-TS/transcodificado, mata ffmpeg al cortar). `ping` informa `relayAvailable/relayPort/ffmpegPath`.
+- **F3 parcial**: 9 categor?as IPTV-Org est?ticas (`Latinoam?rica`, Argentina, Venezuela, Espa?a, M?xico, Colombia, Chile, Per?, Uruguay), `iptvCustomChannels` en Rust con normalizaci?n de URLs de GitHub/Free-TV (`lists/venezuela.md` ? `playlists/playlist_venezuela.m3u8`). Probado: Free-TV VE 5/9 canales reproducen a trav?s del proxy Rust (Televen, Globovisi?n, Vale TV, Latina TV, AS3 Sport TV).
+- **Pendiente F2/F3**: sesiones relay `/s/<id>.mp4` y `/t/<id>.ts` para VOD Modo Fluido, DNS DoH/SNI CacheFly, Magis/portal, MovieZone, TvPlus, Xtream/M3U/API/plugins completos, DLNA, Ver en mi TV, `libmpv`.
 
 ## Requisitos
 

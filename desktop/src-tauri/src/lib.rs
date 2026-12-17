@@ -1,6 +1,7 @@
 mod api;
 mod providers;
 mod proxy;
+mod relay;
 
 use serde_json::{json, Value};
 use std::fs;

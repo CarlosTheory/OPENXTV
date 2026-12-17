@@ -25,6 +25,7 @@ rand = "0.8"
 base64 = "0.22"
 url = "2"
 regex = "1"
+tokio-stream = "0.1"
 
 [profile.release]
 lto = "thin"

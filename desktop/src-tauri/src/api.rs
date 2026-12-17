@@ -1,5 +1,6 @@
 use crate::providers::Providers;
 use crate::proxy::ProxyState;
+use crate::relay::Relay;
 use axum::body::Body;
 use axum::extract::State;
 use axum::http::{Method, StatusCode};
@@ -15,6 +16,7 @@ pub struct Backend {
     #[allow(dead_code)]
     pub port: u16,
     pub proxy: Arc<ProxyState>,
+    pub relay: Arc<Relay>,
     pub providers: Providers,
     pub started: Instant,
 }
@@ -81,6 +83,7 @@ impl Backend {
         let proxy = ProxyState::start().await?;
         let providers = Providers::new();
         let token = random_hex(32);
+        let relay = Relay::start(token.clone()).await;
         let (listener, port) = bind_api_listener().await?;
         let service_url = format!("http://127.0.0.1:{port}/{token}");
         let backend = Arc::new(Backend {
@@ -88,6 +91,7 @@ impl Backend {
             token,
             port,
             proxy,
+            relay,
             providers,
             started: Instant::now(),
         });
@@ -156,6 +160,12 @@ async fn api_fallback(
     let payload = parse_payload(query);
     let started = Instant::now();
 
+    if method == "liveTs" {
+        let src = payload_str(&payload, "src");
+        let copy = payload_str(&payload, "copy") == "1";
+        return backend.relay.live_ts_response(&src, copy);
+    }
+
     let response = match method {
         "ping" => ok_json(json!({
             "returnValue": true,
@@ -167,10 +177,16 @@ async fn api_fallback(
             "loadErrors": {},
             "portalHosts": "rust-f2",
             "proxyPort": backend.proxy.port,
-            "relayAvailable": false,
-            "relayPort": 0,
-            "ffmpegPath": "",
-            "relayState": { "state": "missing", "error": "relay FFmpeg pendiente (F2.5)", "running": false, "log": [] },
+            "relayAvailable": backend.relay.available(),
+            "relayPort": backend.relay.port,
+            "ffmpegPath": backend.relay.path_string(),
+            "relayState": {
+                "state": if backend.relay.available() { "ok" } else { "missing" },
+                "error": if backend.relay.available() { "" } else { "ffmpeg no encontrado" },
+                "path": backend.relay.path_string(),
+                "running": false,
+                "log": []
+            },
             "upstreamProxy": null,
             "seeds": null,
             "session": { "ready": false, "usingSeed": false, "userId": "", "token": "", "lastError": "Portal Magis pendiente (F3)" },
@@ -258,7 +274,22 @@ async fn api_fallback(
         "customSourcesAdd" | "customSourcesRemove" => {
             fail_json("Fuentes personalizadas se migran en Fase F3.")
         }
-        "iptvCustomChannels" | "iptvOrgChannels" | "iptvOrgPlay" | "xtreamCatalog" | "xtreamLogin"
+        "iptvCustomChannels" => {
+            let url = payload_str(&payload, "url");
+            let offset = payload.get("offset").and_then(|v| v.as_u64()).unwrap_or(0) as usize;
+            let limit = payload.get("limit").and_then(|v| v.as_u64()).unwrap_or(40) as usize;
+            match backend.providers.custom_m3u(&url, offset, limit).await {
+                Ok((channels, total)) => ok_json(json!({
+                    "returnValue": true,
+                    "channels": channels,
+                    "total": total,
+                    "offset": offset,
+                    "limit": limit
+                })),
+                Err(err) => fail_json(err),
+            }
+        }
+        "iptvOrgChannels" | "iptvOrgPlay" | "xtreamCatalog" | "xtreamLogin"
         | "xtreamPlay" | "xtreamSeriesInfo" | "customApiFetch" | "addonLiveRegister" | "xtreamLiveProfile" => {
             fail_json(format!("{method}: todavía no migrado a Rust (Fase F3)."))
         }

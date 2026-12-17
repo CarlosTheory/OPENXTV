@@ -11,6 +11,18 @@ const VE_FREETV_URL: &str =
     "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_venezuela.m3u8";
 const CACHE_TTL: Duration = Duration::from_secs(10 * 60);
 
+const IPTV_LISTS: &[(&str, &str, &str)] = &[
+    ("fb_iptv_latam", "Latinoam?rica (Espa?ol)", "https://iptv-org.github.io/iptv/languages/spa.m3u"),
+    ("fb_iptv_ar", "Argentina ? IPTV-Org", "https://iptv-org.github.io/iptv/countries/ar.m3u"),
+    ("fb_iptv_ve", "Venezuela ? Nacionales", "https://iptv-org.github.io/iptv/countries/ve.m3u"),
+    ("fb_iptv_es", "Espa?a ? TDT y Nacionales", "https://iptv-org.github.io/iptv/countries/es.m3u"),
+    ("fb_iptv_mx", "M?xico ? TV Abierta y Cable", "https://iptv-org.github.io/iptv/countries/mx.m3u"),
+    ("fb_iptv_co", "Colombia ? Nacionales", "https://iptv-org.github.io/iptv/countries/co.m3u"),
+    ("fb_iptv_cl", "Chile ? Televisi?n Nacional", "https://iptv-org.github.io/iptv/countries/cl.m3u"),
+    ("fb_iptv_pe", "Per? ? Nacionales", "https://iptv-org.github.io/iptv/countries/pe.m3u"),
+    ("fb_iptv_uy", "Uruguay ? Nacionales", "https://iptv-org.github.io/iptv/countries/uy.m3u"),
+];
+
 #[derive(Clone, Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Channel {
@@ -40,6 +52,7 @@ struct CacheEntry {
 struct Inner {
     tigre: CacheEntry,
     ve: CacheEntry,
+    iptv: HashMap<String, CacheEntry>,
     meta: HashMap<String, ChannelMeta>,
 }
 
@@ -334,6 +347,80 @@ impl Providers {
         Ok(channels.into_iter().map(|c| strip_headers(&c)).collect())
     }
 
+    fn normalize_list_url(raw: &str) -> String {
+        let s = raw.trim();
+        let re_md = Regex::new(
+            r#"(?i)^https?://(?:www\.)?(?:github\.com/Free-TV/IPTV/blob|raw\.githubusercontent\.com/Free-TV/IPTV)/[^/]+/lists/([a-z0-9_]+)\.md(?:[?#].*)?$"#,
+        )
+        .unwrap();
+        if let Some(c) = re_md.captures(s) {
+            return format!(
+                "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_{}.m3u8",
+                c[1].to_lowercase()
+            );
+        }
+        let re_blob = Regex::new(r#"(?i)^https?://(?:www\.)?github\.com/([^/]+)/([^/]+)/blob/([^/]+)/(.+)$"#).unwrap();
+        if let Some(c) = re_blob.captures(s) {
+            return format!(
+                "https://raw.githubusercontent.com/{}/{}/{}/{}",
+                &c[1], &c[2], &c[3], &c[4]
+            );
+        }
+        s.to_string()
+    }
+
+    async fn ensure_iptv(&self, id: &str, url: &str) -> Result<Vec<Channel>, String> {
+        {
+            let guard = self.inner.read().await;
+            if let Some(entry) = guard.iptv.get(id) {
+                if let Some(at) = entry.at {
+                    if at.elapsed() < CACHE_TTL && !entry.channels.is_empty() {
+                        return Ok(entry.channels.iter().map(strip_headers).collect());
+                    }
+                }
+            }
+        }
+        let text = self.fetch_text(url).await?;
+        let prefix = format!("iptv_{id}");
+        let source = if url.contains("Free-TV") || url.contains("free-tv") { "freetv" } else { "iptv-org" };
+        let channels = parse_m3u(&text, source, &prefix);
+        let mut guard = self.inner.write().await;
+        guard.meta.retain(|k, _| !k.starts_with(&format!("{prefix}_")));
+        for ch in &channels {
+            if let Some((code, encoded)) = ch.channel_code.split_once("|h:") {
+                guard.meta.insert(
+                    code.to_string(),
+                    ChannelMeta { headers: decode_headers(encoded), backups: Vec::new() },
+                );
+            }
+        }
+        guard.iptv.insert(
+            id.to_string(),
+            CacheEntry { at: Some(Instant::now()), channels: channels.clone(), groups: Vec::new() },
+        );
+        Ok(channels.into_iter().map(|c| strip_headers(&c)).collect())
+    }
+
+    pub async fn custom_m3u(&self, url: &str, offset: usize, limit: usize) -> Result<(Vec<Channel>, usize), String> {
+        let target = Self::normalize_list_url(url);
+        if !(target.starts_with("http://") || target.starts_with("https://")) {
+            return Err("La URL debe empezar con http:// o https://".into());
+        }
+        let text = self.fetch_text(&target).await?;
+        if !(text.contains("#EXTINF") || text.contains("#EXTM3U")) {
+            return Err("El enlace no devolvi? una lista M3U v?lida.".into());
+        }
+        let all: Vec<Channel> = parse_m3u(&text, "custom", "custom").into_iter().map(|c| strip_headers(&c)).collect();
+        let total = all.len();
+        let slice = if offset >= total {
+            Vec::new()
+        } else {
+            let end = usize::min(total, offset + limit.max(1));
+            all[offset..end].to_vec()
+        };
+        Ok((slice, total))
+    }
+
     pub async fn categories(&self) -> Result<Vec<serde_json::Value>, String> {
         let tigre = self.ensure_tigre().await?;
         let _ = self.ensure_ve().await;
@@ -342,6 +429,9 @@ impl Providers {
             serde_json::json!({ "id": "fb_all", "name": "Todos (Argentina + Free-TV)", "code": "fb_all" }),
             serde_json::json!({ "id": "fb_iptv_ve_freetv", "name": "Venezuela · Free-TV", "code": "fb_iptv_ve_freetv" }),
         ];
+        for (id, name, _url) in IPTV_LISTS {
+            cats.push(serde_json::json!({ "id": id, "name": name, "code": id }));
+        }
         let mut groups: Vec<String> = Vec::new();
         for ch in &tigre {
             if !groups.contains(&ch.category) {
@@ -365,7 +455,9 @@ impl Providers {
         page_size: u32,
     ) -> Result<(Vec<Channel>, bool), String> {
         let col = column_id.trim();
-        let mut list: Vec<Channel> = if col == "fb_iptv_ve_freetv" {
+        let mut list: Vec<Channel> = if let Some((id, _name, url)) = IPTV_LISTS.iter().find(|(id, _, _)| *id == col) {
+            self.ensure_iptv(id, url).await?
+        } else if col == "fb_iptv_ve_freetv" {
             self.ensure_ve().await?
         } else if col == "fb_all" {
             let mut v = self.ensure_tigre().await?;
