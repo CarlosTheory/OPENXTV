@@ -1,6 +1,6 @@
 (function () {
   "use strict";
-  /* Transparent HTMLMediaElement bridge so webOS 3.1.97 app.js works natively
+  /* Transparent HTMLMediaElement bridge so webOS 3.1.98 app.js works natively
      in Chromium/Electron using hls.js (.m3u8) and mpegts.js (.ts), stripping
      LG Starfish ';mediaOption=...' suffixes and disabling TV dropped-frame kills. */
   var origLoad = HTMLMediaElement.prototype.load;

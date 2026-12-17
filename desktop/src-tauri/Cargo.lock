@@ -2413,7 +2413,7 @@ dependencies = [
 
 [[package]]
 name = "openxtv-desktop"
-version = "3.1.97"
+version = "3.1.98"
 dependencies = [
  "axum",
  "base64 0.22.1",

@@ -18,8 +18,8 @@
 
   var api = {
     platform: "windows",
-    appVersion: "3.1.97",
-    baseXuperVersion: "3.1.97",
+    appVersion: "3.1.98",
+    baseXuperVersion: "3.1.98",
     serviceUrl: serviceUrl,
     discoverDlnaDevices: function () { return invoke("dlna_discover"); },
     castToDlnaDevice: function (payload) { return invoke("dlna_cast", { payload: payload }); },

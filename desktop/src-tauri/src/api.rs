@@ -64,6 +64,14 @@ fn payload_str(payload: &Value, key: &str) -> String {
     }
 }
 
+fn payload_u64(payload: &Value, key: &str) -> Option<u64> {
+    match payload.get(key) {
+        Some(Value::Number(n)) => n.as_u64(),
+        Some(Value::String(s)) => s.trim().parse::<u64>().ok(),
+        _ => None,
+    }
+}
+
 async fn bind_api_listener() -> Result<(tokio::net::TcpListener, u16), String> {
     let base = std::env::var("XUPER_SERVICE_PORT")
         .ok()
@@ -393,7 +401,7 @@ async fn api_fallback(
         "ping" => ok_json(json!({
             "returnValue": true,
             "service": "openxtv-rust",
-            "version": "3.1.97",
+            "version": "3.1.98",
             "node": null,
             "platform": format!("{}/{}", std::env::consts::OS, std::env::consts::ARCH),
             "uptime": backend.started.elapsed().as_secs(),
@@ -460,7 +468,7 @@ async fn api_fallback(
         "setBearer" => ok_json(json!({ "returnValue": true, "ok": true })),
         "home" => {
             let root = payload_str(&payload, "root");
-            let page = payload.get("pageNum").and_then(|v| v.as_u64()).unwrap_or(1) as u32;
+            let page = payload_u64(&payload, "pageNum").unwrap_or(1) as u32;
             let root = if root.is_empty() { "movies".to_string() } else { root };
             match backend.magis.home(&root, page).await {
                 Ok(v) => ok_json(merge_return_value(v)),
@@ -469,7 +477,7 @@ async fn api_fallback(
         }
         "search" => {
             let value = payload_str(&payload, "value");
-            let page = payload.get("pageNum").and_then(|v| v.as_u64()).unwrap_or(1) as u32;
+            let page = payload_u64(&payload, "pageNum").unwrap_or(1) as u32;
             match backend.magis.search(&value, page).await {
                 Ok(v) => ok_json(merge_return_value(v)),
                 Err(err) => fail_json(err.message),
@@ -556,15 +564,10 @@ async fn api_fallback(
         }
         "liveChannels" => {
             let col = payload_str(&payload, "columnId");
-            let page = payload
-                .get("pageNum")
-                .or_else(|| payload.get("page"))
-                .and_then(|v| v.as_u64())
+            let page = payload_u64(&payload, "pageNum")
+                .or_else(|| payload_u64(&payload, "page"))
                 .unwrap_or(1) as u32;
-            let page_size = payload
-                .get("pageSize")
-                .and_then(|v| v.as_u64())
-                .unwrap_or(40) as u32;
+            let page_size = payload_u64(&payload, "pageSize").unwrap_or(40) as u32;
             if col.starts_with("fb_") {
                 match backend.providers.channels(&col, page, page_size).await {
                     Ok((channels, has_more)) => ok_json(json!({
@@ -669,8 +672,8 @@ async fn api_fallback(
         }
         "iptvCustomChannels" => {
             let url = payload_str(&payload, "url");
-            let offset = payload.get("offset").and_then(|v| v.as_u64()).unwrap_or(0) as usize;
-            let limit = payload.get("limit").and_then(|v| v.as_u64()).unwrap_or(40) as usize;
+            let offset = payload_u64(&payload, "offset").unwrap_or(0) as usize;
+            let limit = payload_u64(&payload, "limit").unwrap_or(40) as usize;
             match backend.providers.custom_m3u(&url, offset, limit).await {
                 Ok((channels, total)) => ok_json(json!({
                     "returnValue": true,
@@ -725,4 +728,21 @@ fn now_ms() -> u64 {
         .duration_since(std::time::UNIX_EPOCH)
         .map(|d| d.as_millis() as u64)
         .unwrap_or(0)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn accepts_numeric_params_as_strings_or_numbers() {
+        let direct = parse_payload("columnId=76182&pageNum=3&pageSize=20");
+        assert_eq!(payload_u64(&direct, "pageNum"), Some(3));
+        assert_eq!(payload_u64(&direct, "pageSize"), Some(20));
+        let json_q = parse_payload(
+            "q=%7B%22pageNum%22%3A4%2C%22pageSize%22%3A200%7D",
+        );
+        assert_eq!(payload_u64(&json_q, "pageNum"), Some(4));
+        assert_eq!(payload_u64(&json_q, "pageSize"), Some(200));
+    }
 }
