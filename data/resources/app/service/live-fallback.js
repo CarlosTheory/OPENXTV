@@ -494,6 +494,8 @@ function tvplusChannels() {
   }));
 }
 
+const arChannelMeta = new Map();
+
 function mapArgentinaChannel(ch, idx) {
   const safeExternal = ch.logo && /^https?:\/\/[^()'"\s]+$/i.test(ch.logo) ? ch.logo : "";
   let streamUrl = ch.url || "";
@@ -501,14 +503,21 @@ function mapArgentinaChannel(ch, idx) {
   if (/espn\s*premium/i.test(ch.name || "") && /45\.134\.141\.161/i.test(streamUrl)) {
     streamUrl = "tvplus:espnpremiumlat";
   }
+  const channelCode = "ar_" + (ch.id || idx);
+  const backupUrls = Array.isArray(ch.sources) ? ch.sources.slice(1).map(s => ({ url: s.url, headers: s.headers || {} })) : [];
+  const headers = ch.headers || {};
+  try {
+    if (arChannelMeta.size > 800) arChannelMeta.clear();
+    arChannelMeta.set(channelCode, { headers, backupUrls });
+  } catch (_) {}
   return {
-    channelCode: "ar_" + (ch.id || idx),
+    channelCode: channelCode,
     name: ch.name || "Canal Argentina",
     channelNumber: 100 + idx,
     logo: safeExternal || makeBadgeDataUri(ch.name || "TV"),
     streamUrl: streamUrl,
-    backupUrls: Array.isArray(ch.sources) ? ch.sources.slice(1).map(s => ({ url: s.url, headers: s.headers || {} })) : [],
-    headers: ch.headers || {},
+    backupUrls: backupUrls,
+    headers: headers,
     category: ch.category || "Argentina",
     source: "argentina"
   };
@@ -632,6 +641,7 @@ module.exports = {
   getChannels,
   getAllArgentinaChannels,
   getRawArgentina: argentina.getArgentinaChannels,
+  getChannelMeta: function (code) { return arChannelMeta.get(String(code || "")) || null; },
   listCustomSources: loadCustomSources,
   addCustomSource,
   removeCustomSource

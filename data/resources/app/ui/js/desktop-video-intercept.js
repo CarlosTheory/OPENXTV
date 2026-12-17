@@ -55,12 +55,17 @@
   function dispatchDesktopLoad(el, rawUrl) {
     var url = stripWebOsMediaOption(rawUrl);
     el.__xtPendingUrl = "";
-    el.__xtInDesktopLoad = true;
     var hlsFlag = isHlsUrl(url);
     var titleEl = document.getElementById("vod-infobar-title") || document.querySelector(".live-info-name");
     var title = (titleEl && titleEl.textContent && titleEl.textContent.trim()) || "XuperTV 3.1.97";
     var liveBar = document.getElementById("player-infobar");
     var isLiveNow = !!(liveBar && liveBar.classList.contains("is-active")) || window.__xtExternalPlayerActive === "iptv";
+    /* La barra de info puede estar oculta mientras se navega el panel de canales;
+       el estado real de la app es la fuente fiable de que estamos en TV en vivo. */
+    try {
+      var appState = window.__xuper && window.__xuper.state;
+      if (appState && appState.screen === "player" && appState.playerMode === "live") isLiveNow = true;
+    } catch (_) {}
     window.__xuperDesktopPlayback = {
       url: url,
       title: title,
@@ -68,14 +73,33 @@
       isHls: hlsFlag,
       updatedAt: Date.now()
     };
-    try {
-      window.XuperDesktopMedia.load(el, url, {
-        isHls: hlsFlag,
-        isLive: isLiveNow,
-        mime: hlsFlag ? "application/x-mpegurl" : "video/mp2t"
-      });
-    } finally {
-      el.__xtInDesktopLoad = false;
+    var loadSeq = (el.__xtDesktopLoadSeq = (el.__xtDesktopLoadSeq || 0) + 1);
+    if (el.__xtDesktopLoadTimer) {
+      clearTimeout(el.__xtDesktopLoadTimer);
+      el.__xtDesktopLoadTimer = null;
+    }
+    var startLoad = function () {
+      el.__xtDesktopLoadTimer = null;
+      if (el.__xtDesktopLoadSeq !== loadSeq) return;
+      el.__xtInDesktopLoad = true;
+      try {
+        window.XuperDesktopMedia.load(el, url, {
+          isHls: hlsFlag,
+          isLive: isLiveNow,
+          mime: hlsFlag ? "application/x-mpegurl" : "video/mp2t"
+        });
+      } finally {
+        el.__xtInDesktopLoad = false;
+      }
+    };
+    /* app.js pide abortar los streams del proxy en el mismo tick en que cambia
+       de canal; esperar un instante deja que ese abort termine antes de que
+       hls.js empiece a pedir el manifiesto del canal nuevo (si no, el abort
+       puede matar la petición recién nacida y el canal queda "Conectando…"). */
+    if (isLiveNow) {
+      el.__xtDesktopLoadTimer = setTimeout(startLoad, 120);
+    } else {
+      startLoad();
     }
   }
 
@@ -124,6 +148,7 @@
         }
         this.__xtRawSrc = str;
         if (!str) {
+          cancelDesktopLoad(this);
           var sp = document.getElementById("screen-player");
           if (!sp || !sp.classList.contains("is-active")) window.__xtFixVideoActive = false;
           this.__xtPendingUrl = "";
@@ -137,10 +162,15 @@
         this.__xtPendingUrl = "";
         if (window.XuperDesktopMedia) window.XuperDesktopMedia.stop(this);
         var liveBar = document.getElementById("player-infobar");
+        var isLivePlain = !!(liveBar && liveBar.classList.contains("is-active")) || window.__xtExternalPlayerActive === "iptv";
+        try {
+          var appStatePlain = window.__xuper && window.__xuper.state;
+          if (appStatePlain && appStatePlain.screen === "player" && appStatePlain.playerMode === "live") isLivePlain = true;
+        } catch (_) {}
         window.__xuperDesktopPlayback = {
           url: str,
           title: "XuperTV 3.1.97",
-          isLive: !!(liveBar && liveBar.classList.contains("is-active")),
+          isLive: isLivePlain,
           isHls: false,
           updatedAt: Date.now()
         };
@@ -149,8 +179,18 @@
     });
   }
 
+  function cancelDesktopLoad(el) {
+    if (!el) return;
+    el.__xtDesktopLoadSeq = (el.__xtDesktopLoadSeq || 0) + 1;
+    if (el.__xtDesktopLoadTimer) {
+      clearTimeout(el.__xtDesktopLoadTimer);
+      el.__xtDesktopLoadTimer = null;
+    }
+  }
+
   Element.prototype.removeAttribute = function (name) {
     if (!this.__xtInternalReset && this instanceof HTMLMediaElement && String(name).toLowerCase() === "src") {
+      cancelDesktopLoad(this);
       this.__xtRawSrc = "";
       this.__xtPendingUrl = "";
       if (window.XuperDesktopMedia) window.XuperDesktopMedia.stop(this);

@@ -534,6 +534,38 @@ function forward(e, t, r, n) {
           var isOkStatus = stCode >= 200 && stCode < 300,
             a = (o.headers["content-type"] || "").toLowerCase(),
             i = "video/mp2t";
+          /* Los manifiestos HLS en vivo del portal a veces responden 403/409
+             desde el CDN principal; probar las CDN alternativas (backupUrls)
+             antes de devolver el error al reproductor. */
+          if (
+            !isOkStatus &&
+            r &&
+            r.backupUrls &&
+            r.backupIndex < r.backupUrls.length &&
+            r.url &&
+            /\.m3u8(?:$|[?#])/i.test(r.url) &&
+            (stCode === 403 || stCode === 404 || stCode === 409 || stCode === 410 || stCode === 451 || stCode >= 500)
+          ) {
+            var bkp = r.backupUrls[r.backupIndex++],
+              bkpUrl = bkp && "string" == typeof bkp ? bkp : bkp && bkp.url;
+            if (bkpUrl) {
+              try { o.resume(); } catch (_) {}
+              try { p(); } catch (_) {}
+              console.log(
+                "[proxy] manifiesto " + stCode +
+                " en CDN principal, probando CDN alternativa: " + bkpUrl
+              );
+              r.url = bkpUrl;
+              if (bkp && bkp.headers) r.headers = bkp.headers;
+              r.resolvedIp = "";
+              r._redirects = 0;
+              r._dnsRetry = false;
+              r._freshSocketRetry = false;
+              r._maskSni = false;
+              r._usingRedir = false;
+              return forward(e, t, r, n);
+            }
+          }
           -1 !== a.indexOf("mp4")
             ? (i = "video/mp4")
             : isOkStatus &&
