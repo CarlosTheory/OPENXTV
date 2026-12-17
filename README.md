@@ -35,6 +35,17 @@ Descarga el paquete correspondiente desde la sección **[Releases](https://githu
 - **macOS Apple Silicon (M1/M2/M3/M4):** `XuperTV-PC-v2.6.1-macos-arm64.zip` → descomprimir y abrir `INICIAR-SUPER-TV.command`.
 - **macOS Intel (x64):** `XuperTV-PC-v2.6.1-macos-x64.zip` → descomprimir y abrir `INICIAR-SUPER-TV.command`.
 
+## Teclado y accesibilidad
+
+Interfaz navegable al 100% con teclado en Windows:
+
+- **Flechas / Tab / Shift+Tab:** moverse entre controles, tarjetas, pesta?as y campos.
+- **Enter / Espacio:** activar el control enfocado.
+- **Esc:** cerrar modales, men?s, overlays o volver atr?s.
+- **F1:** abre la ayuda con todos los atajos de teclado.
+- **Modales y overlays (tutorial, Cat?logo Completo, Videoteca/IPTV/Radio, Multi-Servidor, Transmitir DLNA, men?s):** foco atrapado, navegaci?n espacial con flechas, campos de texto funcionales y cierre con Esc.
+- **Reproductor:** `Espacio`/`K` pausa-play, `J`/`L` o `?`/`?` ?10 s, `M` silencio, `F`/`F11` pantalla completa, `[`/`]` velocidad, `N` siguiente episodio.
+
 ## Licencias, Atribución y Cumplimiento
 - **Licencia del código original:** [MIT License](./LICENSE) (ver sección de alcance y exclusiones).
 - **Componentes de terceros y marcas registradas:** [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md).

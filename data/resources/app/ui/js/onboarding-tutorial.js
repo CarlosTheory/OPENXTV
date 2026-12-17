@@ -14,7 +14,7 @@
       lead: "Todo tu contenido organizado en una interfaz rápida, fluida y lista para mouse, teclado o pantalla táctil.",
       cards: [
         { ico: "🧭", h: "Menú superior", p: "Cambia entre Inicio, TV en vivo, Películas, Series, Anime, Kids, Novelas e Historial. Puedes hacer clic o arrastrar con el dedo/mouse." },
-        { ico: "←", h: "Botón Volver siempre a mano", p: "En Detalle, Buscador, Ajustes y TV en vivo tienes el botón ← Volver arriba a la izquierda, sin depender de la tecla ESC." },
+        { ico: "←", h: "Teclado y botón Volver a mano", p: "Usa flechas o Tab para moverte, Enter para elegir, Esc para volver y F1 para ver todos los atajos. En Detalle, Buscador, Ajustes y TV en vivo también tienes el botón ← Volver." },
         { ico: "🔞", h: "Control parental", p: "Las secciones +18 / Adultos vienen ocultas por defecto. Puedes activarlas o desactivarlas cuando quieras en Ajustes." }
       ]
     },
@@ -82,6 +82,9 @@
     var bg = document.createElement("div");
     bg.id = "stv-onboarding-bg";
     bg.className = "stv-ob-bg";
+    bg.setAttribute("role", "dialog");
+    bg.setAttribute("aria-modal", "true");
+    bg.setAttribute("aria-label", "Tutorial de bienvenida");
 
     var box = document.createElement("div");
     box.className = "stv-ob-box";
