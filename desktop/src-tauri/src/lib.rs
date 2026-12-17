@@ -1,4 +1,5 @@
 mod api;
+mod magis;
 mod providers;
 mod proxy;
 mod relay;

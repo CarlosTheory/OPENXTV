@@ -1,3 +1,4 @@
+use crate::magis::Magis;
 use crate::providers::Providers;
 use crate::proxy::ProxyState;
 use crate::relay::Relay;
@@ -18,6 +19,7 @@ pub struct Backend {
     pub proxy: Arc<ProxyState>,
     pub relay: Arc<Relay>,
     pub providers: Providers,
+    pub magis: Arc<Magis>,
     pub started: Instant,
 }
 
@@ -82,6 +84,7 @@ impl Backend {
     pub async fn start() -> Result<Arc<Self>, String> {
         let proxy = ProxyState::start().await?;
         let providers = Providers::new();
+        let magis = Magis::new();
         let token = random_hex(32);
         let relay = Relay::start(token.clone()).await;
         let (listener, port) = bind_api_listener().await?;
@@ -93,6 +96,7 @@ impl Backend {
             proxy,
             relay,
             providers,
+            magis,
             started: Instant::now(),
         });
         let router = axum::Router::new()
@@ -106,6 +110,7 @@ impl Backend {
         let warm = backend.clone();
         tokio::spawn(async move {
             warm.providers.warm().await;
+            let _ = warm.magis.ensure_session().await;
         });
         Ok(backend)
     }
@@ -116,6 +121,43 @@ fn unauthorized() -> Response {
         StatusCode::FORBIDDEN,
         &json!({ "returnValue": false, "errorText": "No autorizado" }),
     )
+}
+
+fn merge_return_value(mut value: Value) -> Value {
+    if let Some(obj) = value.as_object_mut() {
+        obj.insert("returnValue".to_string(), Value::Bool(true));
+    }
+    value
+}
+
+fn headers_from_json(v: Option<&Value>) -> Vec<(String, String)> {
+    let mut out = Vec::new();
+    if let Some(Value::Object(map)) = v {
+        for (k, val) in map {
+            if let Some(s) = val.as_str() {
+                out.push((k.clone(), s.to_string()));
+            }
+        }
+    }
+    out
+}
+
+fn backups_from_json(v: Option<&Value>) -> Vec<String> {
+    let mut out = Vec::new();
+    if let Some(Value::Array(items)) = v {
+        for it in items {
+            match it {
+                Value::String(s) => out.push(s.clone()),
+                Value::Object(map) => {
+                    if let Some(u) = map.get("url").and_then(|x| x.as_str()) {
+                        out.push(u.to_string());
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+    out
 }
 
 async fn api_fallback(
@@ -175,7 +217,7 @@ async fn api_fallback(
             "platform": format!("{}/{}", std::env::consts::OS, std::env::consts::ARCH),
             "uptime": backend.started.elapsed().as_secs(),
             "loadErrors": {},
-            "portalHosts": "rust-f2",
+            "portalHosts": "magis",
             "proxyPort": backend.proxy.port,
             "relayAvailable": backend.relay.available(),
             "relayPort": backend.relay.port,
@@ -189,7 +231,7 @@ async fn api_fallback(
             },
             "upstreamProxy": null,
             "seeds": null,
-            "session": { "ready": false, "usingSeed": false, "userId": "", "token": "", "lastError": "Portal Magis pendiente (F3)" },
+            "session": backend.magis.session_info().await,
             "devMode": { "enabled": false, "registered": false, "checking": false, "message": "", "lastCheck": 0, "error": "" },
             "proxyStats": backend.proxy.stats().await
         })),
@@ -197,10 +239,140 @@ async fn api_fallback(
         "heartbeat" => ok_json(json!({ "returnValue": true, "alive": true, "proxyPort": backend.proxy.port, "timestamp": now_ms(), "rust": true })),
         "abortMedia" => ok_json(json!({ "returnValue": true })),
         "liveLog" => ok_json(json!({ "returnValue": true, "events": [], "proxyStats": backend.proxy.stats().await })),
-        "liveCategories" => match backend.providers.categories().await {
-            Ok(cats) => ok_json(json!({ "returnValue": true, "categories": cats, "fallback": true })),
-            Err(err) => fail_json(err),
-        },
+        "prewarm" => {
+            let force = payload.get("force").and_then(|v| v.as_bool()).unwrap_or(false);
+            if force {
+                backend.magis.reset_identity().await;
+            }
+            match backend.magis.ensure_session().await {
+                Ok(()) => ok_json(json!({ "returnValue": true, "session": backend.magis.session_info().await })),
+                Err(err) => fail_json(err.message),
+            }
+        }
+        "setSession" => {
+            let action = payload_str(&payload, "action");
+            let reset = payload.get("reset").and_then(|v| v.as_bool()).unwrap_or(false);
+            let use_shared = payload.get("useShared").and_then(|v| v.as_bool()).unwrap_or(false);
+            if action == "reset" || reset {
+                backend.magis.reset_identity().await;
+                match backend.magis.ensure_session().await {
+                    Ok(()) => ok_json(json!({ "returnValue": true, "ok": true, "reset": true, "session": backend.magis.session_info().await })),
+                    Err(err) => fail_json(err.message),
+                }
+            } else if action == "shared" || use_shared {
+                match backend.magis.login_shared_public().await {
+                    Ok(v) => ok_json(v),
+                    Err(err) => fail_json(err.message),
+                }
+            } else {
+                let uid = payload_str(&payload, "userId");
+                let tok = payload_str(&payload, "userToken");
+                let sn = payload_str(&payload, "sn");
+                if !uid.is_empty() && !tok.is_empty() {
+                    backend.magis.set_manual_session(&uid, &tok, &sn).await;
+                    ok_json(json!({ "returnValue": true, "ok": true, "userId": uid }))
+                } else {
+                    fail_json("Faltan userId o userToken")
+                }
+            }
+        }
+        "setBearer" => ok_json(json!({ "returnValue": true, "ok": true })),
+        "home" => {
+            let root = payload_str(&payload, "root");
+            let page = payload.get("pageNum").and_then(|v| v.as_u64()).unwrap_or(1) as u32;
+            let root = if root.is_empty() { "movies".to_string() } else { root };
+            match backend.magis.home(&root, page).await {
+                Ok(v) => ok_json(merge_return_value(v)),
+                Err(err) => fail_json(err.message),
+            }
+        }
+        "search" => {
+            let value = payload_str(&payload, "value");
+            let page = payload.get("pageNum").and_then(|v| v.as_u64()).unwrap_or(1) as u32;
+            match backend.magis.search(&value, page).await {
+                Ok(v) => ok_json(merge_return_value(v)),
+                Err(err) => fail_json(err.message),
+            }
+        }
+        "detail" => {
+            let content_id = payload_str(&payload, "contentId");
+            match backend.magis.detail(&content_id).await {
+                Ok(v) => ok_json(merge_return_value(v)),
+                Err(err) => fail_json(err.message),
+            }
+        }
+        "mediaInfo" => {
+            let content_id = payload_str(&payload, "contentId");
+            let series_id = payload_str(&payload, "seriesContentId");
+            match backend.magis.media_info(&content_id, &series_id).await {
+                Ok(v) => ok_json(merge_return_value(v)),
+                Err(err) => fail_json(err.message),
+            }
+        }
+        "resolve" | "resolveSmooth" => {
+            match backend.magis.resolve(&payload).await {
+                Ok(mut stream) => {
+                    let url = stream.get("url").and_then(|v| v.as_str()).unwrap_or("").to_string();
+                    let headers = headers_from_json(stream.get("headers"));
+                    let backups = backups_from_json(stream.get("backupUrls"));
+                    let mime = stream.get("mime").and_then(|v| v.as_str()).unwrap_or("").to_string();
+                    let is_hls = url.split('?').next().unwrap_or(&url).to_ascii_lowercase().ends_with(".m3u8")
+                        || mime.to_ascii_lowercase().contains("mpegurl");
+                    let suffix = if is_hls { "m3u8" } else if mime == "video/mp4" { "mp4" } else { "ts" };
+                    let tok = backend.proxy.add(url.clone(), headers, backups, false).await;
+                    let mut proxy_path = format!("{}/media/{}/stream.{}", backend.proxy.base_url(), tok, suffix);
+                    let mut mime_out = mime.clone();
+                    let mut is_relay = false;
+                    let mut container = String::new();
+                    if suffix == "ts" && backend.relay.available() {
+                        let encoded_src: String =
+                            url::form_urlencoded::byte_serialize(proxy_path.as_bytes()).collect();
+                        proxy_path = format!(
+                            "http://127.0.0.1:{}/fix?k={}&src={}&_r={}",
+                            backend.relay.port,
+                            backend.token,
+                            encoded_src,
+                            now_ms()
+                        );
+                        mime_out = "video/mp4".to_string();
+                        is_relay = true;
+                        container = "mp4".to_string();
+                    }
+                    if let Some(obj) = stream.as_object_mut() {
+                        obj.insert("proxyPath".into(), json!(proxy_path));
+                        obj.insert("isHls".into(), json!(is_hls));
+                        obj.insert("mime".into(), json!(mime_out));
+                        obj.insert("isRelay".into(), json!(is_relay));
+                        if is_relay {
+                            obj.insert("container".into(), json!(container));
+                        }
+                        obj.insert("returnValue".into(), json!(true));
+                    }
+                    ok_json(stream)
+                }
+                Err(err) => fail_json(err.message),
+            }
+        }
+        "liveCategories" => {
+            let mut cats: Vec<Value> = Vec::new();
+            if let Ok(mc) = backend.magis.live_categories().await {
+                cats.extend(mc);
+            }
+            if let Ok(fc) = backend.providers.categories().await {
+                for c in fc {
+                    let id = c.get("id").cloned().unwrap_or(Value::Null);
+                    let exists = cats.iter().any(|x| x.get("id") == Some(&id));
+                    if !exists && id.as_str() != Some("fb_all") {
+                        cats.push(c);
+                    }
+                }
+            }
+            if cats.is_empty() {
+                fail_json("Sin categor?as disponibles")
+            } else {
+                ok_json(json!({ "returnValue": true, "categories": cats, "fallback": false }))
+            }
+        }
         "liveChannels" => {
             let col = payload_str(&payload, "columnId");
             let page = payload
@@ -212,22 +384,62 @@ async fn api_fallback(
                 .get("pageSize")
                 .and_then(|v| v.as_u64())
                 .unwrap_or(40) as u32;
-            match backend.providers.channels(&col, page, page_size).await {
-                Ok((channels, has_more)) => ok_json(json!({
-                    "returnValue": true,
-                    "channels": channels,
-                    "pageNum": page,
-                    "hasMore": has_more,
-                    "fallback": true
-                })),
-                Err(err) => fail_json(err),
+            if col.starts_with("fb_") {
+                match backend.providers.channels(&col, page, page_size).await {
+                    Ok((channels, has_more)) => ok_json(json!({
+                        "returnValue": true,
+                        "channels": channels,
+                        "pageNum": page,
+                        "hasMore": has_more,
+                        "fallback": true
+                    })),
+                    Err(err) => fail_json(err),
+                }
+            } else {
+                match backend.magis.live_channels(&col, page, page_size).await {
+                    Ok((channels, has_more)) if !channels.is_empty() => ok_json(json!({
+                        "returnValue": true,
+                        "channels": channels,
+                        "pageNum": page,
+                        "hasMore": has_more
+                    })),
+                    _ => match backend.providers.channels(&col, page, page_size).await {
+                        Ok((channels, has_more)) => ok_json(json!({
+                            "returnValue": true,
+                            "channels": channels,
+                            "pageNum": page,
+                            "hasMore": has_more,
+                            "fallback": true
+                        })),
+                        Err(err) => fail_json(err),
+                    },
+                }
             }
         }
         "resolveLive" => {
             let stream_url = payload_str(&payload, "streamUrl");
             let channel_code = payload_str(&payload, "channelCode");
             if stream_url.is_empty() {
-                fail_json("Portal Magis aún no migrado a Rust (Fase F3). Usa las categorías Argentina / Venezuela · Free-TV.")
+                match backend.magis.resolve_live(&channel_code).await {
+                    Ok(stream) => {
+                        let url = stream.get("url").and_then(|v| v.as_str()).unwrap_or("").to_string();
+                        let headers = headers_from_json(stream.get("headers"));
+                        let backups = backups_from_json(stream.get("backupUrls"));
+                        let tok = backend.proxy.add(url.clone(), headers, backups, true).await;
+                        let proxy_path = format!("{}/media/{}/stream.m3u8", backend.proxy.base_url(), tok);
+                        let mut out = stream;
+                        if let Some(obj) = out.as_object_mut() {
+                            obj.insert("returnValue".into(), json!(true));
+                            obj.insert("proxyPath".into(), json!(proxy_path));
+                            obj.insert("isHls".into(), json!(true));
+                            if !obj.contains_key("name") {
+                                obj.insert("name".into(), json!(payload_str(&payload, "name")));
+                            }
+                        }
+                        ok_json(out)
+                    }
+                    Err(err) => fail_json(err.message),
+                }
             } else {
                 let meta = backend.providers.meta(&channel_code).await;
                 let mut headers: Vec<(String, String)> = Vec::new();
@@ -292,9 +504,6 @@ async fn api_fallback(
         "iptvOrgChannels" | "iptvOrgPlay" | "xtreamCatalog" | "xtreamLogin"
         | "xtreamPlay" | "xtreamSeriesInfo" | "customApiFetch" | "addonLiveRegister" | "xtreamLiveProfile" => {
             fail_json(format!("{method}: todavía no migrado a Rust (Fase F3)."))
-        }
-        "home" | "search" | "detail" | "resolve" | "resolveSmooth" | "mediaInfo" | "catalogPage" | "catalogEpisodes" => {
-            fail_json(format!("{method}: catálogo Magis/MovieZone todavía no migrado a Rust (Fase F3)."))
         }
         "netdiag" => ok_json(json!({ "returnValue": true, "verdict": "rust-f2", "hosts": [], "providers": [] })),
         _ => fail_json(format!("Unknown method \"{method}\" (backend Rust F2)")),

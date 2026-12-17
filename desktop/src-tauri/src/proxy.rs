@@ -3,6 +3,8 @@ use axum::extract::{Path, State};
 use axum::http::{HeaderMap, Method, StatusCode};
 use axum::response::{IntoResponse, Response};
 use base64::Engine;
+use bytes::Bytes;
+use futures_util::stream::BoxStream;
 use rand::RngCore;
 use std::collections::{HashMap, VecDeque};
 use std::sync::{Arc, Mutex};
@@ -79,48 +81,44 @@ fn bytes_response(status: StatusCode, content_type: &str, bytes: Vec<u8>, cache:
     .unwrap_or_else(|_| StatusCode::INTERNAL_SERVER_ERROR.into_response())
 }
 
+fn cors_preflight() -> Response {
+    cors_headers(Response::builder().status(StatusCode::NO_CONTENT))
+        .body(Body::empty())
+        .unwrap_or_else(|_| StatusCode::NO_CONTENT.into_response())
+}
+
 impl ProxyState {
     pub async fn start() -> Result<Arc<Self>, String> {
         let client = reqwest::Client::builder()
             .danger_accept_invalid_certs(true)
             .redirect(reqwest::redirect::Policy::limited(6))
             .connect_timeout(Duration::from_secs(8))
-            .timeout(Duration::from_secs(20))
+            .timeout(Duration::from_secs(25))
             .pool_max_idle_per_host(16)
             .build()
             .map_err(|e| format!("proxy client: {e}"))?;
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
+            .await
+            .map_err(|e| format!("proxy bind: {e}"))?;
+        let port = listener.local_addr().map_err(|e| e.to_string())?.port();
         let state = Arc::new(ProxyState {
-            port: 0,
+            port,
             tokens: RwLock::new(TokenStore::default()),
             stats: Mutex::new(ProxyStats::default()),
             client,
         });
-        let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
-            .await
-            .map_err(|e| format!("proxy bind: {e}"))?;
-        let port = listener
-            .local_addr()
-            .map_err(|e| e.to_string())?
-            .port();
-        let final_state = Arc::new(ProxyState {
-            port,
-            tokens: RwLock::new(TokenStore::default()),
-            stats: Mutex::new(ProxyStats::default()),
-            client: state.client.clone(),
-        });
-        // Compartir el mismo estado que se pasa al router.
         let router = axum::Router::new()
             .route("/media/abort", axum::routing::any(handle_abort))
             .route("/media/{token}/{file}", axum::routing::any(handle_media))
             .route("/hls/{token}/{child}", axum::routing::any(handle_hls_child))
             .fallback(|| async { text_response(StatusCode::NOT_FOUND, "not found") })
-            .with_state(final_state.clone());
+            .with_state(state.clone());
         tokio::spawn(async move {
             if let Err(err) = axum::serve(listener, router).await {
                 eprintln!("[rust-proxy] server error: {err}");
             }
         });
-        Ok(final_state)
+        Ok(state)
     }
 
     pub fn base_url(&self) -> String {
@@ -157,7 +155,6 @@ impl ProxyState {
         id
     }
 
-    #[allow(dead_code)]
     pub async fn has_token(&self, id: &str) -> bool {
         self.tokens.read().await.map.contains_key(id)
     }
@@ -212,20 +209,29 @@ fn apply_headers(
     req
 }
 
-struct UpstreamResp {
+struct BufferedResp {
     status: StatusCode,
     final_url: String,
     content_type: String,
     bytes: Vec<u8>,
 }
 
-async fn fetch_candidate(
+struct StreamResp {
+    status: StatusCode,
+    content_type: String,
+    content_length: Option<String>,
+    content_range: Option<String>,
+    accept_ranges: Option<String>,
+    stream: BoxStream<'static, Result<Bytes, reqwest::Error>>,
+}
+
+async fn fetch_buffered_candidate(
     state: &ProxyState,
     token: &TokenEntry,
     url: &str,
     method: &Method,
     range: Option<&str>,
-) -> Result<UpstreamResp, (Option<u16>, String)> {
+) -> Result<BufferedResp, (Option<u16>, String)> {
     let mut req = if method == Method::HEAD {
         state.client.head(url)
     } else {
@@ -257,7 +263,7 @@ async fn fetch_candidate(
                 }
             };
             state.record(Some(status.as_u16()), None);
-            Ok(UpstreamResp {
+            Ok(BufferedResp {
                 status,
                 final_url,
                 content_type,
@@ -265,15 +271,94 @@ async fn fetch_candidate(
             })
         }
         Err(err) => {
-            let msg = if err.is_timeout() {
-                "timeout".to_string()
-            } else {
-                err.to_string()
-            };
+            let msg = if err.is_timeout() { "timeout".to_string() } else { err.to_string() };
             state.record(None, Some(msg.clone()));
             Err((None, msg))
         }
     }
+}
+
+async fn open_stream(
+    state: &ProxyState,
+    token: &TokenEntry,
+    method: &Method,
+    range: Option<&str>,
+) -> Result<StreamResp, (Option<u16>, String)> {
+    let mut candidates: Vec<String> = vec![token.url.clone()];
+    candidates.extend(token.backups.iter().cloned());
+    let mut last_err: (Option<u16>, String) = (Some(502), "upstream error".to_string());
+    for url in candidates {
+        let mut req = if method == Method::HEAD {
+            state.client.head(&url)
+        } else {
+            state.client.get(&url)
+        };
+        req = apply_headers(req, &token.headers);
+        if let Some(r) = range {
+            if let Ok(hv) = reqwest::header::HeaderValue::from_str(r) {
+                req = req.header(reqwest::header::RANGE, hv);
+            }
+        }
+        match req.send().await {
+            Ok(resp) => {
+                let status = StatusCode::from_u16(resp.status().as_u16())
+                    .unwrap_or(StatusCode::BAD_GATEWAY);
+                if !status.is_success() {
+                    state.record(Some(status.as_u16()), Some(format!("HTTP {}", status.as_u16())));
+                    last_err = (Some(status.as_u16()), format!("HTTP {}", status.as_u16()));
+                    continue;
+                }
+                let header_str = |name: reqwest::header::HeaderName| -> Option<String> {
+                    resp.headers()
+                        .get(name)
+                        .and_then(|v| v.to_str().ok())
+                        .map(|s| s.to_string())
+                };
+                let content_type = header_str(reqwest::header::CONTENT_TYPE)
+                    .unwrap_or_else(|| "application/octet-stream".to_string());
+                let content_length = header_str(reqwest::header::CONTENT_LENGTH);
+                let content_range = header_str(reqwest::header::CONTENT_RANGE);
+                let accept_ranges = header_str(reqwest::header::ACCEPT_RANGES);
+                state.record(Some(status.as_u16()), None);
+                return Ok(StreamResp {
+                    status,
+                    content_type,
+                    content_length,
+                    content_range,
+                    accept_ranges,
+                    stream: Box::pin(resp.bytes_stream()),
+                });
+            }
+            Err(err) => {
+                let msg = if err.is_timeout() { "timeout".to_string() } else { err.to_string() };
+                state.record(None, Some(msg.clone()));
+                last_err = (None, msg);
+            }
+        }
+    }
+    Err(last_err)
+}
+
+fn stream_response(sr: StreamResp, live: bool) -> Response {
+    let mut builder = cors_headers(
+        Response::builder()
+            .status(sr.status)
+            .header("Content-Type", sr.content_type)
+            .header("Cache-Control", if live { "no-cache" } else { "private, max-age=60" })
+            .header("Access-Control-Expose-Headers", "Content-Length, Content-Range, Accept-Ranges"),
+    );
+    if let Some(v) = sr.content_length {
+        builder = builder.header("Content-Length", v);
+    }
+    if let Some(v) = sr.content_range {
+        builder = builder.header("Content-Range", v);
+    }
+    if let Some(v) = sr.accept_ranges {
+        builder = builder.header("Accept-Ranges", v);
+    }
+    builder
+        .body(Body::from_stream(sr.stream))
+        .unwrap_or_else(|_| StatusCode::INTERNAL_SERVER_ERROR.into_response())
 }
 
 fn looks_like_manifest(url: &str, content_type: &str, bytes: &[u8]) -> bool {
@@ -285,6 +370,14 @@ fn looks_like_manifest(url: &str, content_type: &str, bytes: &[u8]) -> bool {
     head.trim_start_matches('\u{feff}')
         .trim_start()
         .starts_with("#EXTM3U")
+}
+
+fn url_looks_manifest(url: &str) -> bool {
+    url.split('?')
+        .next()
+        .unwrap_or(url)
+        .to_ascii_lowercase()
+        .ends_with(".m3u8")
 }
 
 fn hls_child_url(port: u16, token: &str, absolute_url: &str) -> String {
@@ -364,14 +457,12 @@ async fn handle_abort() -> Response {
 
 async fn handle_media(
     State(state): State<Arc<ProxyState>>,
-    Path((token_id, _file)): Path<(String, String)>,
+    Path((token_id, file)): Path<(String, String)>,
     method: Method,
     headers: HeaderMap,
 ) -> Response {
     if method == Method::OPTIONS {
-        return cors_headers(Response::builder().status(StatusCode::NO_CONTENT))
-            .body(Body::empty())
-            .unwrap();
+        return cors_preflight();
     }
     let Some(token) = state.get(&token_id).await else {
         return text_response(StatusCode::GONE, "expired");
@@ -380,42 +471,46 @@ async fn handle_media(
         .get(axum::http::header::RANGE)
         .and_then(|v| v.to_str().ok())
         .map(|s| s.to_string());
-    let mut candidates: Vec<String> = vec![token.url.clone()];
-    candidates.extend(token.backups.iter().cloned());
-    let mut last_err: (Option<u16>, String) = (Some(502), "upstream error".to_string());
-    for (idx, url) in candidates.iter().enumerate() {
-        match fetch_candidate(&state, &token, url, &method, range.as_deref()).await {
-            Ok(resp) if resp.status.is_success() => {
-                if idx > 0 {
-                    state.set_url(&token_id, url.clone()).await;
+    let wants_manifest = file.to_ascii_lowercase().ends_with(".m3u8") || url_looks_manifest(&token.url);
+    if wants_manifest {
+        let mut candidates: Vec<String> = vec![token.url.clone()];
+        candidates.extend(token.backups.iter().cloned());
+        let mut last_err: (Option<u16>, String) = (Some(502), "upstream error".to_string());
+        for (idx, url) in candidates.iter().enumerate() {
+            match fetch_buffered_candidate(&state, &token, url, &method, range.as_deref()).await {
+                Ok(resp) if resp.status.is_success() => {
+                    if idx > 0 {
+                        state.set_url(&token_id, url.clone()).await;
+                    }
+                    let ctype = resp.content_type.clone();
+                    if looks_like_manifest(&resp.final_url, &ctype, &resp.bytes) {
+                        let text = String::from_utf8_lossy(&resp.bytes).to_string();
+                        let rewritten = rewrite_manifest(&text, &resp.final_url, state.port, &token_id);
+                        return bytes_response(
+                            StatusCode::OK,
+                            "application/vnd.apple.mpegurl",
+                            rewritten.into_bytes(),
+                            "no-cache, no-store",
+                        );
+                    }
+                    return bytes_response(StatusCode::OK, &ctype, resp.bytes, "no-cache");
                 }
-                let ctype = resp.content_type.clone();
-                let is_hls_route = true;
-                if is_hls_route && looks_like_manifest(&resp.final_url, &ctype, &resp.bytes) {
-                    let text = String::from_utf8_lossy(&resp.bytes).to_string();
-                    let rewritten = rewrite_manifest(&text, &resp.final_url, state.port, &token_id);
-                    return bytes_response(
-                        StatusCode::OK,
-                        "application/vnd.apple.mpegurl",
-                        rewritten.into_bytes(),
-                        "no-cache, no-store",
-                    );
+                Ok(resp) => {
+                    last_err = (Some(resp.status.as_u16()), format!("HTTP {}", resp.status.as_u16()));
                 }
-                return bytes_response(
-                    StatusCode::OK,
-                    &ctype,
-                    resp.bytes,
-                    if token.live { "no-cache" } else { "private, max-age=60" },
-                );
+                Err(e) => last_err = e,
             }
-            Ok(resp) => {
-                last_err = (Some(resp.status.as_u16()), format!("HTTP {}", resp.status.as_u16()));
-            }
-            Err(e) => last_err = e,
+        }
+        state.record(last_err.0, Some(last_err.1.clone()));
+        return text_response(StatusCode::BAD_GATEWAY, "upstream error");
+    }
+    match open_stream(&state, &token, &method, range.as_deref()).await {
+        Ok(sr) => stream_response(sr, token.live),
+        Err((status, msg)) => {
+            state.record(status, Some(msg));
+            text_response(StatusCode::BAD_GATEWAY, "upstream error")
         }
     }
-    state.record(last_err.0, Some(last_err.1.clone()));
-    text_response(StatusCode::BAD_GATEWAY, "upstream error")
 }
 
 async fn handle_hls_child(
@@ -425,9 +520,7 @@ async fn handle_hls_child(
     headers: HeaderMap,
 ) -> Response {
     if method == Method::OPTIONS {
-        return cors_headers(Response::builder().status(StatusCode::NO_CONTENT))
-            .body(Body::empty())
-            .unwrap();
+        return cors_preflight();
     }
     let Some(token) = state.get(&token_id).await else {
         return text_response(StatusCode::GONE, "expired");
@@ -443,37 +536,52 @@ async fn handle_hls_child(
         .get(axum::http::header::RANGE)
         .and_then(|v| v.to_str().ok())
         .map(|s| s.to_string());
-    match fetch_candidate(&state, &token, &decoded, &method, range.as_deref()).await {
-        Ok(resp) if resp.status.is_success() => {
-            let ctype = resp.content_type.clone();
-            if looks_like_manifest(&resp.final_url, &ctype, &resp.bytes) {
-                let text = String::from_utf8_lossy(&resp.bytes).to_string();
-                let rewritten = rewrite_manifest(&text, &resp.final_url, state.port, &token_id);
-                return bytes_response(
-                    StatusCode::OK,
-                    "application/vnd.apple.mpegurl",
-                    rewritten.into_bytes(),
-                    "no-cache, no-store",
-                );
+    if url_looks_manifest(&decoded) {
+        let single = TokenEntry {
+            url: decoded.clone(),
+            headers: token.headers.clone(),
+            backups: Vec::new(),
+            live: token.live,
+        };
+        match fetch_buffered_candidate(&state, &single, &decoded, &method, range.as_deref()).await {
+            Ok(resp) if resp.status.is_success() => {
+                let ctype = resp.content_type.clone();
+                if looks_like_manifest(&resp.final_url, &ctype, &resp.bytes) {
+                    let text = String::from_utf8_lossy(&resp.bytes).to_string();
+                    let rewritten = rewrite_manifest(&text, &resp.final_url, state.port, &token_id);
+                    return bytes_response(
+                        StatusCode::OK,
+                        "application/vnd.apple.mpegurl",
+                        rewritten.into_bytes(),
+                        "no-cache, no-store",
+                    );
+                }
+                return bytes_response(StatusCode::OK, &ctype, resp.bytes, "no-cache");
             }
-            bytes_response(
-                StatusCode::OK,
-                &ctype,
-                resp.bytes,
-                if token.live { "no-cache" } else { "private, max-age=60" },
-            )
+            Ok(resp) => {
+                let status = resp.status;
+                return text_response(status, "upstream error");
+            }
+            Err((_, msg)) => {
+                state.record(None, Some(msg));
+                return text_response(StatusCode::BAD_GATEWAY, "upstream error");
+            }
         }
-        Ok(resp) => {
-            let status = resp.status;
-            text_response(status, "upstream error")
-        }
-        Err((_, msg)) => {
-            state.record(None, Some(msg));
+    }
+    let single = TokenEntry {
+        url: decoded,
+        headers: token.headers.clone(),
+        backups: Vec::new(),
+        live: token.live,
+    };
+    match open_stream(&state, &single, &method, range.as_deref()).await {
+        Ok(sr) => stream_response(sr, token.live),
+        Err((status, msg)) => {
+            state.record(status, Some(msg));
             text_response(StatusCode::BAD_GATEWAY, "upstream error")
         }
     }
 }
-
 
 #[cfg(test)]
 mod tests {
