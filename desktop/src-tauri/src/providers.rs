@@ -9,18 +9,20 @@ const TIGRE_URL: &str = "https://raw.githubusercontent.com/compunilla/Tigre/refs
 const TIGRE_FALLBACK_EMBEDDED: &str = include_str!("../resources/tigre-argentina.m3u");
 const VE_FREETV_URL: &str =
     "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_venezuela.m3u8";
+const VE_FREETV_EMBEDDED: &str = include_str!("../resources/venezuela-freetv.m3u8");
+const VE_IPTVORG_EMBEDDED: &str = include_str!("../resources/venezuela-iptvorg.m3u");
 const CACHE_TTL: Duration = Duration::from_secs(10 * 60);
 
 const IPTV_LISTS: &[(&str, &str, &str)] = &[
-    ("fb_iptv_latam", "Latinoam?rica (Espa?ol)", "https://iptv-org.github.io/iptv/languages/spa.m3u"),
-    ("fb_iptv_ar", "Argentina ? IPTV-Org", "https://iptv-org.github.io/iptv/countries/ar.m3u"),
-    ("fb_iptv_ve", "Venezuela ? Nacionales", "https://iptv-org.github.io/iptv/countries/ve.m3u"),
-    ("fb_iptv_es", "Espa?a ? TDT y Nacionales", "https://iptv-org.github.io/iptv/countries/es.m3u"),
-    ("fb_iptv_mx", "M?xico ? TV Abierta y Cable", "https://iptv-org.github.io/iptv/countries/mx.m3u"),
-    ("fb_iptv_co", "Colombia ? Nacionales", "https://iptv-org.github.io/iptv/countries/co.m3u"),
-    ("fb_iptv_cl", "Chile ? Televisi?n Nacional", "https://iptv-org.github.io/iptv/countries/cl.m3u"),
-    ("fb_iptv_pe", "Per? ? Nacionales", "https://iptv-org.github.io/iptv/countries/pe.m3u"),
-    ("fb_iptv_uy", "Uruguay ? Nacionales", "https://iptv-org.github.io/iptv/countries/uy.m3u"),
+    ("fb_iptv_ve", "Venezuela · Nacionales (IPTV-Org)", "https://iptv-org.github.io/iptv/countries/ve.m3u"),
+    ("fb_iptv_latam", "Latinoamérica (Español)", "https://iptv-org.github.io/iptv/languages/spa.m3u"),
+    ("fb_iptv_ar", "Argentina · IPTV-Org", "https://iptv-org.github.io/iptv/countries/ar.m3u"),
+    ("fb_iptv_es", "España · TDT y Nacionales", "https://iptv-org.github.io/iptv/countries/es.m3u"),
+    ("fb_iptv_mx", "México · TV Abierta y Cable", "https://iptv-org.github.io/iptv/countries/mx.m3u"),
+    ("fb_iptv_co", "Colombia · Nacionales", "https://iptv-org.github.io/iptv/countries/co.m3u"),
+    ("fb_iptv_cl", "Chile · Televisión Nacional", "https://iptv-org.github.io/iptv/countries/cl.m3u"),
+    ("fb_iptv_pe", "Perú · Nacionales", "https://iptv-org.github.io/iptv/countries/pe.m3u"),
+    ("fb_iptv_uy", "Uruguay · Nacionales", "https://iptv-org.github.io/iptv/countries/uy.m3u"),
 ];
 
 #[derive(Clone, Debug, Serialize)]
@@ -209,29 +211,6 @@ fn strip_headers(ch: &Channel) -> Channel {
     c
 }
 
-fn ve_fallback_m3u() -> &'static str {
-    r#"#EXTM3U
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/a/ac/Venevisi%C3%B3n2007.svg/500px-Venevisi%C3%B3n2007.svg.png" group-title="Venezuela",Venevisión
-http://177.234.249.178:8888/VENEVISION/index.m3u8
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/c/c0/Televen_logo.PNG" group-title="Venezuela",Televen
-http://181.78.8.199:8000/play/a09j/index.m3u8
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/en/4/47/Globovisi%C3%B3n_logo_2013.png" group-title="Venezuela",Globovisión
-http://181.78.8.199:8000/play/a09k/index.m3u8
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/9/98/Logo_de_VALE_TV.png" group-title="Venezuela",Vale TV
-https://59d39900ebfb8.streamlock.net/valetv_480/valetv_480/playlist.m3u8
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/8/82/TeleSUR.png" group-title="Venezuela",Telesur
-https://raw.githubusercontent.com/BellezaEmporium/IPTV_Exception/master/channels/ve/telesur.m3u8
-#EXTINF:-1 tvg-logo="https://intervenhosting.net/imagenes/latinatv.jpg" group-title="Venezuela",Latina TV
-https://streamtv.latinamedios.com:3413/live/latinatvlive.m3u8
-#EXTINF:-1 tvg-logo="https://intervenhosting.net/imagenes/itv.jpg" group-title="Venezuela",inter TV
-https://streamtv.intervenhosting.net:3439/hybrid/play.m3u8
-#EXTINF:-1 tvg-logo="https://intervenhosting.net/imagenes/aguacatetv.jpg" group-title="Venezuela",Aguacate TV
-https://streamtv.intervenhosting.net:3040/hybrid/play.m3u8
-#EXTINF:-1 tvg-logo="https://intervenhosting.net/imagenes/as3sporttv.jpg" group-title="Venezuela",AS3 Sport TV
-https://streamtv.as3sport.online:3394/hybrid/play.m3u8
-"#
-}
-
 impl Providers {
     pub fn new() -> Self {
         let client = reqwest::Client::builder()
@@ -323,7 +302,7 @@ impl Providers {
         }
         let text = match self.fetch_text(VE_FREETV_URL).await {
             Ok(t) if t.contains("#EXTINF") => t,
-            _ => ve_fallback_m3u().to_string(),
+            _ => VE_FREETV_EMBEDDED.to_string(),
         };
         let channels = parse_m3u(&text, "freetv-ve", "ve_ft");
         let mut guard = self.inner.write().await;
@@ -380,7 +359,12 @@ impl Providers {
                 }
             }
         }
-        let text = self.fetch_text(url).await?;
+        let text = match self.fetch_text(url).await {
+            Ok(t) if t.contains("#EXTINF") || t.contains("#EXTM3U") => t,
+            Ok(_) | Err(_) if id == "fb_iptv_ve" => VE_IPTVORG_EMBEDDED.to_string(),
+            Ok(_) => return Err("La lista M3U no contiene canales".to_string()),
+            Err(err) => return Err(err),
+        };
         let prefix = format!("iptv_{id}");
         let source = if url.contains("Free-TV") || url.contains("free-tv") { "freetv" } else { "iptv-org" };
         let channels = parse_m3u(&text, source, &prefix);
@@ -425,11 +409,15 @@ impl Providers {
         let tigre = self.ensure_tigre().await?;
         let _ = self.ensure_ve().await;
         let mut cats: Vec<serde_json::Value> = vec![
+            serde_json::json!({ "id": "fb_iptv_ve_freetv", "name": "Venezuela · Lista Venezolana (Free-TV)", "code": "fb_iptv_ve_freetv" }),
+            serde_json::json!({ "id": "fb_iptv_ve", "name": "Venezuela · Nacionales (IPTV-Org)", "code": "fb_iptv_ve" }),
             serde_json::json!({ "id": "fb_ar_tigre_all", "name": "Argentina · Xuper Tigre (Todos)", "code": "fb_ar_tigre_all" }),
-            serde_json::json!({ "id": "fb_all", "name": "Todos (Argentina + Free-TV)", "code": "fb_all" }),
-            serde_json::json!({ "id": "fb_iptv_ve_freetv", "name": "Venezuela · Free-TV", "code": "fb_iptv_ve_freetv" }),
+            serde_json::json!({ "id": "fb_all", "name": "Todos (Argentina + Venezuela)", "code": "fb_all" }),
         ];
         for (id, name, _url) in IPTV_LISTS {
+            if *id == "fb_iptv_ve" {
+                continue;
+            }
             cats.push(serde_json::json!({ "id": id, "name": name, "code": id }));
         }
         let mut groups: Vec<String> = Vec::new();
@@ -460,8 +448,8 @@ impl Providers {
         } else if col == "fb_iptv_ve_freetv" {
             self.ensure_ve().await?
         } else if col == "fb_all" {
-            let mut v = self.ensure_tigre().await?;
-            v.extend(self.ensure_ve().await?);
+            let mut v = self.ensure_ve().await?;
+            v.extend(self.ensure_tigre().await?);
             v
         } else {
             let ar = self.ensure_tigre().await?;
@@ -501,8 +489,11 @@ impl Providers {
     }
 
     pub async fn warm(&self) {
-        let _ = self.ensure_tigre().await;
         let _ = self.ensure_ve().await;
+        let _ = self.ensure_tigre().await;
+        let _ = self
+            .ensure_iptv("fb_iptv_ve", "https://iptv-org.github.io/iptv/countries/ve.m3u")
+            .await;
     }
 }
 
@@ -521,5 +512,15 @@ mod tests {
         assert!(channels[0].channel_code.contains("|h:User-Agent=TestUA"));
         assert_eq!(channels[1].stream_url, "http://stream.example/dos.ts");
         assert!(channels[1].channel_code.contains("Referer=https://ref.example/"));
+    }
+
+    #[test]
+    fn venezuela_embedded_lists_are_complete() {
+        let free = parse_m3u(VE_FREETV_EMBEDDED, "freetv-ve", "ve_ft");
+        assert_eq!(free.len(), 9);
+        assert!(free.iter().any(|c| c.name.contains("Venevisi")));
+        let org = parse_m3u(VE_IPTVORG_EMBEDDED, "iptv-org", "ve_iptv");
+        assert!(org.len() >= 100, "canales VE embebidos: {}", org.len());
+        assert!(org.iter().any(|c| c.name.contains("Aguacate")));
     }
 }
