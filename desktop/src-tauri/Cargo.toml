@@ -19,6 +19,12 @@ tauri-plugin-opener = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tokio = { version = "1", features = ["full"] }
+axum = "0.8"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "gzip", "brotli", "deflate"] }
+rand = "0.8"
+base64 = "0.22"
+url = "2"
+regex = "1"
 
 [profile.release]
 lto = "thin"

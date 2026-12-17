@@ -1,13 +1,12 @@
+mod api;
+mod providers;
+mod proxy;
+
 use serde_json::{json, Value};
 use std::fs;
 use std::path::PathBuf;
+use std::sync::Arc;
 use tauri::{AppHandle, LogicalSize, Manager, State, WebviewWindow, WindowEvent};
-
-struct ServiceConfig {
-    service_url: String,
-    #[allow(dead_code)]
-    api_token: String,
-}
 
 fn data_dir(app: &AppHandle) -> PathBuf {
     app.path()
@@ -234,17 +233,13 @@ fn relaunch_app(app: AppHandle) -> Result<(), String> {
 }
 
 #[tauri::command]
-fn service_url(state: State<'_, ServiceConfig>) -> String {
+fn service_url(state: State<'_, Arc<api::Backend>>) -> String {
     state.service_url.clone()
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
-        .manage(ServiceConfig {
-            service_url: "http://127.0.0.1:8915".to_string(),
-            api_token: String::new(),
-        })
         .plugin(tauri_plugin_single_instance::init(|app, _argv, _cwd| {
             if let Some(window) = app.get_webview_window("main") {
                 let _ = window.unminimize();
@@ -279,10 +274,16 @@ pub fn run() {
             let height = cfg.get("height").and_then(|v| v.as_f64()).unwrap_or(900.0);
             let maximized = cfg.get("maximized").and_then(|v| v.as_bool()).unwrap_or(true);
 
+            let backend = tauri::async_runtime::block_on(api::Backend::start())
+                .map_err(|e| Box::<dyn std::error::Error>::from(e))?;
+            app.manage(backend.clone());
+
             let shim = include_str!("shim.js");
+            let service_url_json = serde_json::to_string(&backend.service_url)
+                .unwrap_or_else(|_| "\"http://127.0.0.1:8915\"".to_string());
             let init_script = format!(
-                "window.__XUPER_SERVICE_URL__ = \"http://127.0.0.1:8915\";\n{}",
-                shim
+                "window.__XUPER_SERVICE_URL__ = {};\n{}",
+                service_url_json, shim
             );
 
             let builder = tauri::WebviewWindowBuilder::new(

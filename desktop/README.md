@@ -9,7 +9,13 @@ Rama de migración: `feat/tauri-rust` (parte de `feat/teclado`, el fork Electron
   - `src-tauri/src/shim.js` inyecta `window.xuperDesktopInfo` antes de cargar la página, implementa los comandos Tauri y bloquea aceleradores de navegador (F11 / Ctrl+Enter siguen funcionando).
   - Comandos Rust iniciales: ventana (fullscreen, tamaño, maximizar, info), perfil GPU (`gpu-profile.json`), guardar/borrar M3U (`custom-playlist.m3u`), stubs de DLNA / Ver en mi TV / reproductor externo, relanzar app.
   - La UI actual (incluido `keyboard-nav.js`, tutorial, F1 y modales) carga correctamente en WebView2.
-- **Siguiente (F2)**: API local `axum` `/<token>/<método>` + proxy de medios (tokens/failover/reescritura HLS) + DNS DoH + relay FFmpeg en Rust, y conectar `serviceUrl` real del shim.
+- **F2 (vertical slice, parcial)**: implementado en Rust:
+  - API local `axum` en `127.0.0.1:8915` (o siguiente puerto libre) con token aleatorio por arranque, validación de Host/Origin, `ping`, `heartbeat`, `abortMedia`, `liveLog`, `liveCategories`, `liveChannels`, `resolveLive` y `tigreArgentina`.
+  - Proxy de medios en puerto efímero: tokens LRU (32), failover a `backupUrls`, reescritura de manifiestos HLS (`/media/<tok>/stream.m3u8`, `/hls/<tok>/<b64url>`), CORS y stats.
+  - Proveedores Rust iniciales: **Argentina / Tigre** (lista remota con resolución de URL anidada + fallback embebido `resources/tigre-argentina.m3u`, categorías Noticias/Deportes) y **Venezuela · Free-TV** (`fb_iptv_ve_freetv` + fallback embebido).
+  - El shim inyecta el `serviceUrl` real con token; la UI actual reproduce canales de TV en vivo por hls.js a través del proxy Rust.
+  - Tests unitarios: `cargo test` (2 pruebas: parser M3U y reescritura HLS).
+- **Pendiente F2/F3**: relay FFmpeg (`/s`, `/t`, `/fix`, `/dur`, `/liveTs`), DNS DoH/SNI CacheFly, Magis/portal, MovieZone, TvPlus, IPTV-Org completo, Xtream/M3U/API/plugins, DLNA, Ver en mi TV, `libmpv`.
 
 ## Requisitos
 
