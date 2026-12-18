@@ -1,4 +1,5 @@
 mod api;
+mod dnsx;
 mod magis;
 mod providers;
 mod proxy;

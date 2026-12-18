@@ -90,6 +90,7 @@ fn cors_preflight() -> Response {
 impl ProxyState {
     pub async fn start() -> Result<Arc<Self>, String> {
         let client = reqwest::Client::builder()
+            .dns_resolver(crate::dnsx::doh_resolver())
             .danger_accept_invalid_certs(true)
             .redirect(reqwest::redirect::Policy::limited(6))
             .connect_timeout(Duration::from_secs(8))

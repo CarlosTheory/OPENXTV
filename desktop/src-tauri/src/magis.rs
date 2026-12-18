@@ -12,7 +12,7 @@ use tokio::sync::{Mutex, RwLock};
 use tokio::task::JoinSet;
 
 const KEY_HEX: &str = "db5ddfdb869cff5e1beffe1cd37fdadb4f7fdfcdde69dd5b";
-const HOSTS: &[&str] = &[
+pub const HOSTS: &[&str] = &[
     "edastu.udigkkrc.com",
     "brkhzs.udigkkrc.com",
     "mptec.dhkrxuzcy.com",
@@ -579,6 +579,7 @@ fn sign_o3(token: &str, moment_ms: u64) -> String {
 impl Magis {
     pub fn new() -> Arc<Self> {
         let client = reqwest::Client::builder()
+            .dns_resolver(crate::dnsx::doh_resolver())
             .danger_accept_invalid_certs(true)
             .redirect(reqwest::redirect::Policy::limited(4))
             .connect_timeout(Duration::from_secs(5))

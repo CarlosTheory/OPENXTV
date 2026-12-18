@@ -214,6 +214,7 @@ fn strip_headers(ch: &Channel) -> Channel {
 impl Providers {
     pub fn new() -> Self {
         let client = reqwest::Client::builder()
+            .dns_resolver(crate::dnsx::doh_resolver())
             .danger_accept_invalid_certs(true)
             .redirect(reqwest::redirect::Policy::limited(6))
             .timeout(Duration::from_secs(15))

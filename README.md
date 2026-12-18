@@ -60,6 +60,35 @@ npm run build
 
 La app usa una API local en `127.0.0.1:8915` (o el siguiente puerto libre) con token por arranque y un relay FFmpeg en `127.0.0.1:8795`. La UI reutilizada vive en `desktop/ui`; el backend Rust en `desktop/src-tauri/src`.
 
+## Solución de problemas (red, DNS y puertos)
+
+### ¿Son los puertos? No para conexiones externas
+OPENXTV solo escucha en **loopback**:
+- API local: `127.0.0.1:8915` (si está ocupado prueba `8916`–`8944`; si todos están ocupados usa un puerto efímero del sistema).
+- Relay FFmpeg: `127.0.0.1:8795` (prueba `8796`–`8804`).
+
+No hace falta abrir puertos en el router, ni reglas de entrada en Windows Firewall, ni el instalador abre puertos (no es necesario y sería innecesario por seguridad). El token de la API es aleatorio por arranque y solo acepta `Host`/`Origin` locales.
+
+Si otro programa o antivirus/firewall de terceros bloquea conexiones locales, o si el puerto está en uso, puedes comprobar los puertos locales con PowerShell:
+
+```powershell
+Get-NetTCPConnection -State Listen |
+  Where-Object { $_.LocalPort -ge 8795 -and $_.LocalPort -le 8944 } |
+  Select-Object LocalAddress, LocalPort, OwningProcess
+```
+
+Puedes forzar el puerto base con las variables `XUPER_SERVICE_PORT` y `XUPER_RELAY_PORT`. Para ver el puerto real elegido, mira `Ajustes → Diagnóstico` o ejecuta `Invoke-RestMethod http://127.0.0.1:8915/<token>/ping` (el token aparece en el `serviceUrl` de la app).
+
+### Si la UI abre pero todo dice “Imagen no disponible” / solo catálogo base
+Ese síntoma indica que la UI local (Tauri) cargó, pero el backend no pudo resolver/descargar el portal o el CDN de imágenes (no un problema de puertos de entrada). OPENXTV incluye un **resolutor DNS-over-HTTPS (DoH)** en Rust (`dnsx.rs`) que usa Cloudflare, Google, AdGuard, DNS.SB, DNS0, Control D y otros, con caché y fallback al DNS del sistema. Esto evita bloqueos DNS de operadores (frecuentes en Brasil y LATAM para dominios de IPTV).
+
+Para diagnosticar en la app:
+1. Abre **Ajustes → Diagnóstico → Analizar red**.
+2. La tabla muestra para cada dominio (portal, CDN de imágenes y GitHub) el resultado del **DNS del sistema** vs **DNS seguro (DoH)** y su estado. Si dice “Esquivado (DoH)” o “Esquivado (DNS)”, el operador bloqueaba el dominio y la app ya lo está esquivando.
+3. Usa **Generar reporte** y comparte la captura si necesitas soporte.
+4. Si tu red bloquea también DoH (por ejemplo firewall corporativo) o el antivirus/VPN corta conexiones del ejecutable, permite `openxtv-desktop.exe` en tu antivirus/firewall o desactiva el proxy/VPN que intercepte `127.0.0.1`.
+5. Si el problema es de IPs bloqueadas por la operadora (no solo DNS), la app lo indicará como `sin-salida` / `sin conexión`; en ese caso hace falta cambiar de red o usar un túnel/VPN local.
+
 ## Agentes del proyecto
 
 - `.opencode/agents/design.md` — diseño visual/UX (estética Linux/terminal, accesibilidad y consistencia).

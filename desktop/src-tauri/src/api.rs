@@ -96,6 +96,7 @@ impl Backend {
         let providers = Providers::new();
         let magis = Magis::new();
         let img_client = reqwest::Client::builder()
+            .dns_resolver(crate::dnsx::doh_resolver())
             .danger_accept_invalid_certs(true)
             .redirect(reqwest::redirect::Policy::limited(4))
             .connect_timeout(Duration::from_secs(10))
@@ -401,7 +402,7 @@ async fn api_fallback(
         "ping" => ok_json(json!({
             "returnValue": true,
             "service": "openxtv-rust",
-            "version": "3.1.99",
+            "version": env!("CARGO_PKG_VERSION"),
             "node": null,
             "platform": format!("{}/{}", std::env::consts::OS, std::env::consts::ARCH),
             "uptime": backend.started.elapsed().as_secs(),
@@ -689,13 +690,197 @@ async fn api_fallback(
         | "xtreamPlay" | "xtreamSeriesInfo" | "customApiFetch" | "addonLiveRegister" | "xtreamLiveProfile" => {
             fail_json(format!("{method}: todavía no migrado a Rust (Fase F3)."))
         }
-        "netdiag" => ok_json(json!({ "returnValue": true, "verdict": "rust-f2", "hosts": [], "providers": [] })),
+        "netdiag" => {
+            let report = run_netdiag(&backend, &payload).await;
+            ok_json(report)
+        }
         _ => fail_json(format!("Unknown method \"{method}\" (backend Rust F2)")),
     };
 
     let _elapsed = started.elapsed();
     let _ = Duration::from_millis(1);
     response
+}
+
+async fn diag_host(backend: &Arc<Backend>, host: &str, http_url: &str) -> Value {
+    let t_sys = Instant::now();
+    let t_doh = Instant::now();
+    let (sys_res, doh_res) = tokio::join!(
+        crate::dnsx::diag_system(host),
+        crate::dnsx::diag_doh(host)
+    );
+    let sys_ms = t_sys.elapsed().as_millis() as u64;
+    let doh_ms = t_doh.elapsed().as_millis() as u64;
+    let sys_ips: Vec<String> = sys_res
+        .as_ref()
+        .map(|v| v.iter().map(|ip| ip.to_string()).collect())
+        .unwrap_or_default();
+    let doh_ips: Vec<String> = doh_res
+        .as_ref()
+        .map(|v| v.iter().map(|ip| ip.to_string()).collect())
+        .unwrap_or_default();
+    let system_ok = sys_res.is_ok() && !sys_ips.is_empty();
+    let doh_ok = doh_res.is_ok() && !doh_ips.is_empty();
+    let system = json!({
+        "ok": system_ok,
+        "ips": sys_ips,
+        "ms": sys_ms,
+        "error": sys_res.err().unwrap_or_default()
+    });
+    let doh = json!({
+        "ok": doh_ok,
+        "ips": doh_ips,
+        "ms": doh_ms,
+        "error": doh_res.err().unwrap_or_default()
+    });
+    let mismatch = system_ok
+        && doh_ok
+        && !sys_ips.iter().any(|ip| doh_ips.iter().any(|d| d == ip));
+    let http_start = Instant::now();
+    let (http_ok, http_status, http_error) = match backend
+        .img_client
+        .get(http_url)
+        .timeout(Duration::from_secs(6))
+        .send()
+        .await
+    {
+        Ok(resp) => {
+            let code = resp.status().as_u16();
+            (code > 0, code, String::new())
+        }
+        Err(err) => (false, 0, err.to_string()),
+    };
+    let http_ms = http_start.elapsed().as_millis() as u64;
+    let verdict = if !system_ok && !doh_ok {
+        "sin-salida"
+    } else if doh_ok && !system_ok {
+        "dns-local-falla"
+    } else if mismatch {
+        "dns-distinto"
+    } else if http_ok {
+        "ok"
+    } else if !http_error.is_empty() {
+        "tls-falla"
+    } else {
+        "sin-tcp"
+    };
+    json!({
+        "host": host,
+        "system": system,
+        "doh": doh,
+        "mismatch": mismatch,
+        "tcp443": { "ip": doh_ips.first().cloned().unwrap_or_default(), "port": 443, "ok": http_ok, "ms": http_ms, "error": http_error },
+        "http": { "ok": http_ok, "status": http_status, "ms": http_ms, "error": http_error },
+        "verdict": verdict
+    })
+}
+
+async fn run_netdiag(backend: &Arc<Backend>, payload: &Value) -> Value {
+    let started = Instant::now();
+    let portal_host = crate::magis::HOSTS.first().copied().unwrap_or("edastu.udigkkrc.com");
+    let portal_url = format!("https://{portal_host}/");
+    let image_host = "rsoinrbinevu.sk2udp5ku.com";
+    let image_url = "https://rsoinrbinevu.sk2udp5ku.com/public/images/be3a4af0-411c-4f9c-a137-7dcb8012ecf9";
+    let seed_host = "raw.githubusercontent.com";
+    let seed_url = "https://raw.githubusercontent.com/cristianco7/XUPER-HYDRA-PORT-WEBOS/seeds/seeds.json";
+
+    let (portal_diag, image_diag, seed_diag, providers) = tokio::join!(
+        diag_host(backend, portal_host, &portal_url),
+        diag_host(backend, image_host, image_url),
+        diag_host(backend, seed_host, seed_url),
+        crate::dnsx::diag_providers()
+    );
+    let hosts = vec![portal_diag, image_diag, seed_diag];
+
+    let providers_json: Vec<Value> = providers
+        .into_iter()
+        .map(|p| {
+            json!({
+                "ip": p.ip,
+                "sni": p.sni,
+                "reachable": p.reachable,
+                "ms": p.ms,
+                "error": p.error
+            })
+        })
+        .collect();
+    let any_provider = providers_json
+        .iter()
+        .any(|p| p.get("reachable").and_then(|v| v.as_bool()).unwrap_or(false));
+    let any_doh = hosts
+        .iter()
+        .any(|h| h.pointer("/doh/ok").and_then(|v| v.as_bool()).unwrap_or(false));
+    let any_sys_fail = hosts
+        .iter()
+        .any(|h| !h.pointer("/system/ok").and_then(|v| v.as_bool()).unwrap_or(false));
+    let any_mismatch = hosts
+        .iter()
+        .any(|h| h.get("mismatch").and_then(|v| v.as_bool()).unwrap_or(false));
+    let http_ok_count = hosts
+        .iter()
+        .filter(|h| h.pointer("/http/ok").and_then(|v| v.as_bool()).unwrap_or(false))
+        .count();
+    let verdict = if !any_doh && !any_provider {
+        "doh-bloqueado"
+    } else if !any_doh {
+        "doh-sin-respuesta"
+    } else if any_sys_fail {
+        "dns-local-falla"
+    } else if any_mismatch {
+        "dns-distinto"
+    } else if http_ok_count == hosts.len() {
+        "ok"
+    } else if http_ok_count > 0 {
+        "algun-servidor"
+    } else {
+        "sin-salida"
+    };
+
+    let session = backend.magis.session_info().await;
+    let session_ok = session
+        .get("ready")
+        .and_then(|v| v.as_bool())
+        .unwrap_or(false);
+    let codec_h264 = payload_str(payload, "codecH264");
+    let codec_hevc = payload_str(payload, "codecHEVC");
+    let codec_hls = payload_str(payload, "codecHLS");
+    json!({
+        "returnValue": true,
+        "version": env!("CARGO_PKG_VERSION"),
+        "at": now_ms(),
+        "tookMs": started.elapsed().as_millis() as u64,
+        "mode": "doh",
+        "verdict": verdict,
+        "hosts": hosts,
+        "providers": providers_json,
+        "cache": [],
+        "publicIp": null,
+        "dohSummary": {
+            "resolver": "doh-rust",
+            "providersConfigured": 10,
+            "providersReachable": providers_json.iter().filter(|p| p.get("reachable").and_then(|v| v.as_bool()).unwrap_or(false)).count()
+        },
+        "layers": {
+            "portal": { "ok": http_ok_count > 0, "ms": 0, "status": 200, "error": "" },
+            "session": { "ok": session_ok, "ready": session_ok, "usingSeed": session.get("usingSeed").cloned().unwrap_or(json!(false)), "error": session.get("lastError").cloned().unwrap_or(json!("")) }
+        },
+        "relay": {
+            "state": if backend.relay.available() { "ok" } else { "missing" },
+            "port": backend.relay.port,
+            "path": backend.relay.path_string()
+        },
+        "codec": {
+            "h264": codec_h264,
+            "hevc": codec_hevc,
+            "hls": codec_hls
+        },
+        "service": {
+            "apiPort": backend.port,
+            "proxyPort": backend.proxy.port,
+            "relayPort": backend.relay.port,
+            "relayAvailable": backend.relay.available()
+        }
+    })
 }
 
 fn parse_payload(query: &str) -> Value {
