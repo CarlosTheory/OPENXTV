@@ -1,6 +1,6 @@
 [package]
 name = "openxtv-desktop"
-version = "3.2.0"
+version = "3.2.1"
 description = "OPENXTV — cliente de escritorio con estética GNU/Linux (Rust + Tauri v2)"
 edition = "2021"
 rust-version = "1.82"

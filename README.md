@@ -27,9 +27,12 @@ Descarga la última versión desde **[Releases](https://github.com/CarlosTheory/
 
 - **Instalador Windows x64 (NSIS):** `OPENXTV_<versión>_x64-setup.exe`.
 - **Portable Windows x64:** `OPENXTV_<versión>_windows-x64-portable.zip` (incluye `ffmpeg.exe` para VOD TS/H.265 y “Reparar vídeo”).
+- **macOS universal (Apple Silicon + Intel):** `OPENXTV_<versión>_universal.dmg` (compilado en GitHub Actions con firma ad-hoc).
 - **SHA-256:** `SHA256SUMS.txt`.
 
-> Requiere WebView2 Runtime (incluido en Windows 10/11 actualizados). El instalador es ligero; para transcodificar VOD TS/H.265 usa el ZIP portable o coloca `ffmpeg.exe` junto al ejecutable / en el `PATH`.
+> **Windows:** requiere WebView2 Runtime (incluido en Windows 10/11 actualizados). El instalador es ligero; para transcodificar VOD TS/H.265 usa el ZIP portable o coloca `ffmpeg.exe` junto al ejecutable / en el `PATH`.
+>
+> **macOS:** la app está firmada solo de forma ad-hoc (sin cuenta Apple Developer), así que la primera vez hay que abrirla con **clic derecho → Abrir** o ejecutar `xattr -dr com.apple.quarantine /Applications/OPENXTV.app`. Para VOD TS/H.265 instala FFmpeg (`brew install ffmpeg`) o coloca el binario `ffmpeg` junto a la app / en el `PATH`.
 
 ## Funciones
 
@@ -56,6 +59,13 @@ Con el CLI de Tauri para generar el instalador NSIS:
 cd desktop
 npm install
 npm run build
+```
+
+En macOS (Apple Silicon + Intel) el `.dmg` universal se compila en GitHub Actions con `.github/workflows/build-macos.yml` (`workflow_dispatch` o tag `v*`):
+
+```bash
+cd desktop
+npx @tauri-apps/cli@^2 build --target universal-apple-darwin --bundles dmg
 ```
 
 La app usa una API local en `127.0.0.1:8915` (o el siguiente puerto libre) con token por arranque y un relay FFmpeg en `127.0.0.1:8795`. La UI reutilizada vive en `desktop/ui`; el backend Rust en `desktop/src-tauri/src`.

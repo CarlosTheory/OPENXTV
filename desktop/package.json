@@ -1,6 +1,6 @@
 {
   "name": "openxtv-desktop",
-  "version": "3.2.0",
+  "version": "3.2.1",
   "private": true,
   "description": "OPENXTV — GNU/Linux style desktop client (Rust + Tauri v2)",
   "scripts": {

@@ -36,8 +36,10 @@ fn find_ffmpeg() -> Option<PathBuf> {
     ));
     if let Ok(exe) = std::env::current_exe() {
         if let Some(dir) = exe.parent() {
-            candidates.push(dir.join("ffmpeg.exe"));
-            candidates.push(dir.join("resources").join("ffmpeg.exe"));
+            for name in ["ffmpeg.exe", "ffmpeg"] {
+                candidates.push(dir.join(name));
+                candidates.push(dir.join("resources").join(name));
+            }
         }
     }
     if let Ok(path_var) = std::env::var("PATH") {
