@@ -401,7 +401,7 @@ async fn api_fallback(
         "ping" => ok_json(json!({
             "returnValue": true,
             "service": "openxtv-rust",
-            "version": "3.1.98",
+            "version": "3.1.99",
             "node": null,
             "platform": format!("{}/{}", std::env::consts::OS, std::env::consts::ARCH),
             "uptime": backend.started.elapsed().as_secs(),

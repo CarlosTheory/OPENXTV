@@ -29,7 +29,7 @@ Rama de migración: `feat/tauri-rust` (parte de `feat/teclado`, el fork Electron
 - Nombre visible de la app: **OPENXTV** (ventana, título, metadatos Tauri, UI, iconos y logo).
 - Tema GNU/Linux Edition en `desktop/ui/css/openxtv-linux.css` (cargado al final): fondo negro-verdoso, verde `#3ddc84`, cian `#2dd4bf`, tipografía monoespaciada, bordes finos y foco verde estilo terminal.
 - Logo e iconos propios: `desktop/ui/images/openxtv-logo.svg`, `logo-mark.png`, `desktop/src-tauri/icons/`.
-- Agentes de proyecto: `.opencode/agents/design.md` (diseño/UX) y `.opencode/agents/branding.md` (marca/textos/ortografía).
+- Agentes de proyecto: `.opencode/agents/design.md` (diseño/UX), `.opencode/agents/branding.md` (marca/textos/ortografía) y `.opencode/agents/a11y-ux-rust.md` (revisión de accesibilidad y UX en Rust/Tauri).
 - Codificación: archivos en UTF-8; corregidos mojibake y `?` en lugar de tildes en UI, Rust y documentación.
 
 ## Requisitos

@@ -1,53 +1,75 @@
-# Super TV PC Edition — v2.6.1
+# OPENXTV
 
-[![Release](https://img.shields.io/github/v/release/Jeremy200045/XuperTV-webOS-Desktop?label=Versi%C3%B3n&color=e50914)](https://github.com/Jeremy200045/XuperTV-webOS-Desktop/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/Jeremy200045/XuperTV-webOS-Desktop/total?label=Descargas&color=2ea44f)](https://github.com/Jeremy200045/XuperTV-webOS-Desktop/releases)
-[![Platforms](https://img.shields.io/badge/Plataformas-Windows%20%7C%20Linux%20%7C%20macOS-blue)](https://github.com/Jeremy200045/XuperTV-webOS-Desktop/releases/latest)
-[![License: MIT](https://img.shields.io/badge/Licencia-MIT%20(c%C3%B3digo)-yellow.svg)](./LICENSE)
+[![Release](https://img.shields.io/github/v/release/CarlosTheory/OPENXTV?label=Versi%C3%B3n&color=3ddc84)](https://github.com/CarlosTheory/OPENXTV/releases/latest)
+[![Descargas](https://img.shields.io/github/downloads/CarlosTheory/OPENXTV/total?label=Descargas&color=2dd4bf)](https://github.com/CarlosTheory/OPENXTV/releases)
+[![Plataforma](https://img.shields.io/badge/Windows-x64-blue)](https://github.com/CarlosTheory/OPENXTV/releases/latest)
+[![Licencia](https://img.shields.io/badge/Licencia-MIT-yellow.svg)](./LICENSE)
 
-Cliente de escritorio multiplataforma para **Windows**, **Linux** y **macOS** (sin emuladores ni celular), basado en Electron con reproductor VOD **Google Shaka Player**, soporte **Multi-Servidores** (Xtream, M3U, API/JSON y **Plugins / Addons `manifest.json`**), transmisión **DLNA**, modo **Ver en mi TV (LAN)** y control parental.
+Cliente de escritorio para **Windows** con estética **GNU/Linux / terminal**, construido en **Rust + Tauri v2** con WebView2. Incluye catálogo VOD y TV en vivo del portal, listas IPTV de Venezuela embebidas por defecto, proxy local de medios e imágenes, relay FFmpeg para TS/H.265 y navegación completa con teclado.
 
-![Super TV PC Edition — Inicio](docs/screenshots/01-inicio.jpg)
+![OPENXTV — Inicio](docs/screenshots/01-inicio.jpg)
 
 ## Capturas de pantalla
 
-| Reproductor VOD (Shaka Player · Audio 200% · Calidad) | Multi-Servidores (Xtream · Lista M3U · API/JSON) |
+| TV en vivo · búsqueda de canales (Televen) | Reproductor VOD |
 | :---: | :---: |
-| ![Reproductor VOD](docs/screenshots/02-reproductor.jpg) | ![Multi-Servidores](docs/screenshots/03-servidores.jpg) |
+| ![TV en vivo](docs/screenshots/03-tv-en-vivo.jpg) | ![Reproductor VOD](docs/screenshots/02-reproductor.jpg) |
 
-| Catálogo de Películas | Anime e Infantiles |
+| Búsqueda y catálogo | Ajustes y tema GNU/Linux |
 | :---: | :---: |
-| ![Películas](docs/screenshots/04-peliculas.jpg) | ![Anime](docs/screenshots/05-anime.jpg) |
+| ![Búsqueda](docs/screenshots/04-busqueda.jpg) | ![Ajustes](docs/screenshots/05-ajustes.jpg) |
 
-## Novedades en v2.6.0
-- **Sistema de Plugins / Addons (`manifest.json`):** nueva pestaña **`🧩 Plugin / Addon`** en **`+ Agregar servidor`** con instalador en 1 clic (Cinemeta, Anime Kitsu, WATCHO), soporte de enlaces `stremio://` / `manifest.json`, carga de temporadas/episodios, canales de TV en vivo (`type: "tv"`) directos en la pestaña **TV en vivo** y respaldo automático con tu servidor Xtream.
-- **Play / Pausa 100% estable:** corregido el bug donde `Fe.onpause` reanudaba el video solo al pulsar Pausa (botón, clic en pantalla y tecla `Espacio`).
-- **Fusión completa de catálogos + rescate de portadas:** catálogo nuevo ordenado primero (Estrenos / Populares / Latino / mayor contenido) combinado con el catálogo base; si un video del catálogo base dice *"Sin fuente"*, usa **Ajustes → Nueva identidad** para actualizar la semilla (explicado también en el tutorial de bienvenida).
-- **Multiplataforma (Windows, Linux y macOS):** paquetes listos para usar en **Windows 64-bit**, **Linux x64**, **macOS Apple Silicon (M1–M4)** y **macOS Intel (x64)** con Electron y FFmpeg incluidos.
-- **Nuevo reproductor VOD con Google Shaka Player:** duración exacta, selector de calidad (`Auto / 1080p / 720p / 480p / 360p`), amplificador de audio hasta 200% con 4 perfiles (`Normal / Voces / Cine / Nocturno`), subtítulos, transmisión DLNA mejorada y avance automático estable de episodios (`1 → 2 → 3`).
-- **Control parental (+18), Ver en mi TV (LAN) y navegación táctil:** sección de adultos oculta por defecto, acceso rápido a Smart TV por red Wi-Fi, botón global `← Volver` y tutorial visual de bienvenida.
+![OPENXTV — Bienvenida GNU/Linux Edition](docs/screenshots/06-bienvenida.jpg)
 
-## Descargas (Releases)
-Descarga el paquete correspondiente desde la sección **[Releases](https://github.com/Jeremy200045/XuperTV-webOS-Desktop/releases/latest)** (`v2.6.1`):
-- **Windows (64-bit):** `XuperTV-PC-v2.6.1-win64.zip` → descomprimir y ejecutar `INICIAR XUPERTV 3.1.96.bat`.
-- **Windows Bajos Recursos / Sin Tarjeta de Video (si escuchas audio pero el video se ve negro):** `XuperTV-PC-v2.6.1-win64-SinGPU-BajoRecursos.zip` → descomprimir y ejecutar `INICIAR XUPERTV (SIN GPU - BAJOS RECURSOS).bat`.
-- **Linux (x64):** `XuperTV-PC-v2.6.1-linux-x64.zip` → descomprimir y ejecutar `./INICIAR-SUPER-TV.sh`.
-- **macOS Apple Silicon (M1/M2/M3/M4):** `XuperTV-PC-v2.6.1-macos-arm64.zip` → descomprimir y abrir `INICIAR-SUPER-TV.command`.
-- **macOS Intel (x64):** `XuperTV-PC-v2.6.1-macos-x64.zip` → descomprimir y abrir `INICIAR-SUPER-TV.command`.
+## Descargas
 
-## Teclado y accesibilidad
+Descarga la última versión desde **[Releases](https://github.com/CarlosTheory/OPENXTV/releases/latest)**:
 
-Interfaz navegable al 100% con teclado en Windows:
+- **Instalador Windows x64 (NSIS):** `OPENXTV_<versión>_x64-setup.exe`.
+- **Portable Windows x64:** `OPENXTV_<versión>_windows-x64-portable.zip` (incluye `ffmpeg.exe` para VOD TS/H.265 y “Reparar vídeo”).
+- **SHA-256:** `SHA256SUMS.txt`.
 
-- **Flechas / Tab / Shift+Tab:** moverse entre controles, tarjetas, pesta?as y campos.
-- **Enter / Espacio:** activar el control enfocado.
-- **Esc:** cerrar modales, men?s, overlays o volver atr?s.
-- **F1:** abre la ayuda con todos los atajos de teclado.
-- **Modales y overlays (tutorial, Cat?logo Completo, Videoteca/IPTV/Radio, Multi-Servidor, Transmitir DLNA, men?s):** foco atrapado, navegaci?n espacial con flechas, campos de texto funcionales y cierre con Esc.
-- **Reproductor:** `Espacio`/`K` pausa-play, `J`/`L` o `?`/`?` ?10 s, `M` silencio, `F`/`F11` pantalla completa, `[`/`]` velocidad, `N` siguiente episodio.
+> Requiere WebView2 Runtime (incluido en Windows 10/11 actualizados). El instalador es ligero; para transcodificar VOD TS/H.265 usa el ZIP portable o coloca `ffmpeg.exe` junto al ejecutable / en el `PATH`.
 
-## Licencias, Atribución y Cumplimiento
-- **Licencia del código original:** [MIT License](./LICENSE) (ver sección de alcance y exclusiones).
-- **Componentes de terceros y marcas registradas:** [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md).
-- **Cumplimiento de FFmpeg (GPLv3):** [FFMPEG-COMPLIANCE.md](./FFMPEG-COMPLIANCE.md) y `data/resources/app/service/ffmpeg-LICENSE.txt`.
+## Funciones
+
+- **Identidad y tema OPENXTV**: interfaz oscura tipo terminal GNU/Linux (verde `#3ddc84`, cian `#2dd4bf`, tipografía monoespaciada, foco visible y pantalla de bienvenida `openxtv@linux:~$`).
+- **Portal Magis en Rust**: `home`, `search`, `detail`, `mediaInfo`, `resolve`, TV en vivo del portal (`liveCategories`, `liveChannels`, `resolveLive`), sesión con semillas y firma `sign_o3`.
+- **IPTV Venezuela por defecto**: listas embebidas en el binario `venezuela-freetv.m3u8` (9 canales) y `venezuela-iptvorg.m3u` (114 canales), con búsqueda de canales por nombre (p. ej. Televen) y paginación correcta.
+- **Reproducción**: proxy local con streaming y Range/206, reescritura HLS, reintentos/failover y relay FFmpeg para TS/H.265 a H.264 fMP4.
+- **Imágenes**: proxy `/img?u=` con caché en disco y espejo de hosts alternativos del CDN del portal.
+- **Teclado y accesibilidad**: flechas/Tab/Shift+Tab, Enter/Espacio, Esc, F1 (ayuda de atajos), F/F11 pantalla completa, reproductor con Espacio/K, J/L (±10 s), M, `[`/`]` y N.
+- **Multi-servidor y extras**: Xtream, listas M3U personalizadas, Addons, Videoteca/IPTV/Radio, DLNA y “Ver en mi TV”.
+
+## Desarrollo
+
+```powershell
+cd desktop/src-tauri
+cargo test
+cargo run
+cargo build --release
+```
+
+Con el CLI de Tauri para generar el instalador NSIS:
+
+```powershell
+cd desktop
+npm install
+npm run build
+```
+
+La app usa una API local en `127.0.0.1:8915` (o el siguiente puerto libre) con token por arranque y un relay FFmpeg en `127.0.0.1:8795`. La UI reutilizada vive en `desktop/ui`; el backend Rust en `desktop/src-tauri/src`.
+
+## Agentes del proyecto
+
+- `.opencode/agents/design.md` — diseño visual/UX (estética Linux/terminal, accesibilidad y consistencia).
+- `.opencode/agents/branding.md` — marca, textos, iconos y ortografía española (UTF-8).
+- `.opencode/agents/a11y-ux-rust.md` — revisión de accesibilidad y UX para Rust + Tauri v2 + UI web.
+
+## Créditos y licencias
+
+- **Código original / upstream:** [XuperTV-webOS-Desktop](https://github.com/Jeremy200045/XuperTV-webOS-Desktop) y su fork local de migración a Rust + Tauri.
+- **Licencia del código:** [MIT](./LICENSE).
+- **Componentes de terceros y marcas:** [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md).
+- **Cumplimiento FFmpeg (GPLv3):** [FFMPEG-COMPLIANCE.md](./FFMPEG-COMPLIANCE.md) y `data/resources/app/service/ffmpeg-LICENSE.txt`.
 - **Política de fuentes de contenido:** [CONTENT-SOURCES-POLICY.md](./CONTENT-SOURCES-POLICY.md).

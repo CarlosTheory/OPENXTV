@@ -753,6 +753,68 @@ html body .kb-focus {
   font-family: var(--ox-mono) !important;
 }
 
+/* --- Búsqueda de canales en vivo: la caja de búsqueda no debe tapar resultados --- */
+#player-channels.pc-searching #pc-recent {
+  display: none !important;
+}
+
+#player-channels.pc-searching .pc-div {
+  opacity: 0 !important;
+}
+
+#player-channels.pc-searching .pc-search-box {
+  top: 136px !important;
+  box-sizing: border-box !important;
+  border: 1px solid var(--ox-line-strong) !important;
+  border-radius: 4px !important;
+  background: #0b140f !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55) !important;
+}
+
+#player-channels.pc-searching .pc-search-box .pc-search-label {
+  color: var(--stv-muted) !important;
+  font-family: var(--ox-mono) !important;
+}
+
+#player-channels.pc-searching .pc-search-input {
+  background: #07100b !important;
+  color: #eafff2 !important;
+  font-family: var(--ox-mono) !important;
+  border: 1px solid var(--ox-line) !important;
+  border-radius: 3px !important;
+}
+
+#player-channels.pc-searching .pc-search-input.is-focused,
+#player-channels.pc-searching .pc-search-input:focus {
+  box-shadow: 0 0 0 2px rgba(61, 220, 132, 0.35) !important;
+  border-color: var(--ox-green) !important;
+  outline: none !important;
+}
+
+#player-channels.pc-searching .pc-search-clear {
+  border-radius: 4px !important;
+  background: #0f1a14 !important;
+  border: 1px solid var(--ox-line-strong) !important;
+  color: #d9ffe9 !important;
+  font-family: var(--ox-mono) !important;
+}
+
+#player-channels.pc-searching .pc-search-clear.is-focused,
+#player-channels.pc-searching .pc-search-clear:hover {
+  background: rgba(61, 220, 132, 0.18) !important;
+  border-color: var(--ox-green) !important;
+  color: #ffffff !important;
+}
+
+/* Baja la lista de resultados por debajo de la caja de búsqueda (top 136 + alto 58 + margen) */
+#player-channels.pc-searching .pc-list {
+  top: 212px !important;
+}
+
+#player-channels.pc-searching .pc-row {
+  height: 96px !important;
+}
+
 /* --- Títulos de fila y tutorial (clases legacy del home) ------------------- */
 .kids-subtitle {
   font-family: var(--ox-mono) !important;
